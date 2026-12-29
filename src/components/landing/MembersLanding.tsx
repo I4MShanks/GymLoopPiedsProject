@@ -4,16 +4,20 @@ import { ArrowRight, Lock, Play, QrCode, Trophy, Users, Zap } from 'lucide-react
 import { AnimatedNumber, Blobs, LiveBars, Reveal, TiltCard } from './fx';
 import { Achievements, SpinWheel } from './arcade';
 import { PowerUps } from '../gamify';
+import { useSay } from '../../lib/theme';
 
 const LOOT = [
-  { weeks: 5, emoji: '🔑', name: 'Anodized Keychain' },
-  { weeks: 20, emoji: '👕', name: 'Heavyweight Loop Tee' },
-  { weeks: 35, emoji: '🧥', name: 'Season Hoodie' },
+  { byGoal: { 4: 5, 3: 6 }, emoji: '🔑', name: 'Keychain' },
+  { byGoal: { 4: 20, 3: 25 }, emoji: '👕', name: 'T-shirt' },
+  { byGoal: { 4: 35, 3: 44 }, emoji: '🧥', name: 'Season hoodie' },
 ];
 
 export const MembersLanding: React.FC<{ go: (p: string) => void }> = ({ go }) => {
+  const say = useSay();
   const [weeks, setWeeks] = useState(12);
-  const next = LOOT.find((l) => l.weeks > weeks);
+  const [goal, setGoal] = useState<3 | 4>(4);
+  const loot = LOOT.map((l) => ({ ...l, weeks: l.byGoal[goal] }));
+  const next = loot.find((l) => l.weeks > weeks);
 
   return (
     <div className="-mx-4 sm:-mx-6">
@@ -22,7 +26,7 @@ export const MembersLanding: React.FC<{ go: (p: string) => void }> = ({ go }) =>
         <div className="synth-grid" />
         <div className="max-w-4xl mx-auto text-center">
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="font-pixel text-xs text-t-primary tracking-widest mb-4">
-            P1 · FOR MEMBERS · FREE TO PLAY
+            {say('P1 · For members · Free to play', 'For members · Free')}
           </motion.p>
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
@@ -30,7 +34,7 @@ export const MembersLanding: React.FC<{ go: (p: string) => void }> = ({ go }) =>
             transition={{ type: 'spring', stiffness: 120, damping: 16 }}
             className="font-display text-5xl sm:text-7xl leading-[0.95] text-ink mb-6 text-balance"
           >
-            Turn showing up into <span className="text-t-primary text-arcade-shadow">loot</span> you can&apos;t buy.
+            Turn showing up into <span className="text-t-primary text-arcade-shadow">{say('loot', 'merch')}</span> you can&apos;t buy.
           </motion.h1>
           <motion.p
             initial={{ opacity: 0 }}
@@ -38,15 +42,17 @@ export const MembersLanding: React.FC<{ go: (p: string) => void }> = ({ go }) =>
             transition={{ delay: 0.25 }}
             className="text-lg text-ink-3 max-w-2xl mx-auto mb-9"
           >
-            Check the crowd before you leave home, hit your weekly quest, climb your gym&apos;s leaderboard and unlock
-            limited merch with nothing but consistency.
+            {say(
+              "Check the crowd before you leave home, hit your weekly quest, climb your gym's leaderboard and unlock merch with nothing but consistency.",
+              "Check the crowd before you leave home, hit your weekly goal, climb your gym's leaderboard and earn merch with your gym's name on it.",
+            )}
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="flex flex-col sm:flex-row gap-3 justify-center">
             <button type="button" onClick={() => go('/join')} className="shimmer min-h-[54px] px-8 rounded-2xl bg-primary hover:bg-primary-hi text-onbright font-display text-lg flex items-center justify-center gap-3 sticker-green cursor-pointer">
-              <Play className="w-5 h-5 fill-current" /> START YOUR QUEST
+              <Play className="w-5 h-5 fill-current" /> {say('START YOUR QUEST', 'Start your streak')}
             </button>
             <button type="button" onClick={() => go('/app/home')} className="min-h-[54px] px-7 rounded-2xl bg-surface/80 hover:bg-raised border border-line/20 text-ink font-semibold flex items-center justify-center gap-2 cursor-pointer">
-              Peek at the app <ArrowRight className="w-4 h-4" />
+              {say('Peek at the app', 'See the app')} <ArrowRight className="w-4 h-4" />
             </button>
           </motion.div>
         </div>
@@ -58,9 +64,11 @@ export const MembersLanding: React.FC<{ go: (p: string) => void }> = ({ go }) =>
           <TiltCard onClick={() => go('/app/crowd')} className="rounded-3xl bg-surface border border-line/12 p-7 h-full sticker-card">
             <div className="flex items-center gap-3 mb-4">
               <Users className="w-6 h-6 text-t-primary" />
-              <h3 className="font-display text-2xl text-ink">Live crowd meter</h3>
+              <h3 className="font-display text-2xl text-ink">{say('Live crowd meter', 'Live crowd')}</h3>
             </div>
-            <p className="text-sm text-ink-3 mb-6">Live headcount from desk check-ins and the best hour to go, so you never queue for a bench again.</p>
+            <p className="text-sm text-ink-3 mb-6">
+              Live headcount from desk check-ins and the best hour to go, so you {say('never queue for a bench again', 'can skip the rush')}.
+            </p>
             <LiveBars base={[40, 62, 75, 50, 28, 20, 30, 25, 45, 80, 95, 88]} highlight={6} className="h-28" />
           </TiltCard>
         </Reveal>
@@ -70,7 +78,9 @@ export const MembersLanding: React.FC<{ go: (p: string) => void }> = ({ go }) =>
               <QrCode className="w-6 h-6 text-t-primary" />
               <h3 className="font-display text-2xl text-ink">30-second QR check-in</h3>
             </div>
-            <p className="text-sm text-ink-3 mb-6">A code that refreshes every 30 seconds at the desk. Every real check-in gives +50 XP toward your week.</p>
+            <p className="text-sm text-ink-3 mb-6">
+              A code that refreshes every 30 seconds. Show it at the desk: every {say('real ', '')}check-in gives +50 points toward your week.
+            </p>
             <div className="flex items-center gap-5">
               <motion.div
                 className="w-28 h-28 rounded-2xl bg-white p-3 grid grid-cols-6 gap-1"
@@ -86,8 +96,8 @@ export const MembersLanding: React.FC<{ go: (p: string) => void }> = ({ go }) =>
                   />
                 ))}
               </motion.div>
-              <div className="font-display text-4xl text-t-primary">
-                +<AnimatedNumber value={50} /> XP
+              <div className="font-display text-[clamp(1.5rem,7vw,2.25rem)] md:text-2xl lg:text-4xl whitespace-nowrap text-t-primary">
+                +<AnimatedNumber value={50} /> {say('PTS', 'points')}
               </div>
             </div>
           </TiltCard>
@@ -123,9 +133,11 @@ export const MembersLanding: React.FC<{ go: (p: string) => void }> = ({ go }) =>
           <TiltCard onClick={() => go('/app/workout')} className="rounded-3xl bg-surface border border-line/12 p-7 h-full sticker-card">
             <div className="flex items-center gap-3 mb-4">
               <Zap className="w-6 h-6 text-t-primary" />
-              <h3 className="font-display text-2xl text-ink">Daily workout quests</h3>
+              <h3 className="font-display text-2xl text-ink">{say('Daily workout quests', "Today's workout")}</h3>
             </div>
-            <p className="text-sm text-ink-3 mb-5">Your trainer&apos;s plan as a checklist. Tick off sets, finish the quest, bank the XP.</p>
+            <p className="text-sm text-ink-3 mb-5">
+              Your trainer&apos;s plan as a checklist. {say('Tick off sets, finish the quest, bank the points.', 'Tick off each exercise and get points for finishing.')}
+            </p>
             {['Bench press · 4×8', 'Incline DB press · 3×10', 'Shoulder press · 3×10'].map((t, i) => (
               <motion.div
                 key={t}
@@ -157,8 +169,8 @@ export const MembersLanding: React.FC<{ go: (p: string) => void }> = ({ go }) =>
 
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
         <Reveal>
-          <p className="font-pixel text-xs text-t-primary tracking-widest mb-2">ACHIEVEMENTS · TAP TO FLIP</p>
-          <h2 className="font-display text-3xl sm:text-4xl text-ink mb-8">Badges for every habit</h2>
+          <p className="font-pixel text-xs text-t-primary tracking-widest mb-2">{say('Achievements · Tap to flip', 'Badges · Tap one to see how to earn it')}</p>
+          <h2 className="font-display text-3xl sm:text-4xl text-ink mb-8">{say('Badges for every habit', 'A badge for every habit')}</h2>
         </Reveal>
         <Achievements />
       </section>
@@ -167,28 +179,41 @@ export const MembersLanding: React.FC<{ go: (p: string) => void }> = ({ go }) =>
         <Reveal>
           <PowerUps streakWeeks={weeks} />
         </Reveal>
-        <p className="text-xs text-ink-4 text-center mt-3">Drag the streak slider below to see powers unlock.</p>
+        <p className="text-xs text-ink-4 text-center mt-3">Drag the streak slider below to see {say('powers unlock', 'what you get')}.</p>
       </section>
 
       {/* INTERACTIVE REWARD TRACK */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-24">
         <Reveal>
           <div className="rounded-3xl bg-surface border border-line/12 p-7 sm:p-10 sticker-card">
-            <p className="font-pixel text-xs text-t-primary tracking-widest mb-2">DRAG TO SEE THE LOOT</p>
+            <p className="font-pixel text-xs text-t-primary tracking-widest mb-2">{say('Drag to see the loot', 'Drag to see your merch')}</p>
             <h2 className="font-display text-3xl sm:text-4xl text-ink mb-8">
               Streak: <AnimatedNumber value={weeks} className="text-t-primary" /> weeks
             </h2>
+            <div className="flex gap-2 mb-6">
+              {([3, 4] as const).map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setGoal(g)}
+                  aria-pressed={goal === g}
+                  className={`min-h-[44px] px-4 rounded-xl text-xs font-bold border cursor-pointer ${goal === g ? 'bg-primary text-onbright border-primary' : 'bg-base text-ink-3 border-line/15'}`}
+                >
+                  {g}-day goal
+                </button>
+              ))}
+            </div>
             <input
               type="range"
               min={0}
-              max={40}
+              max={52}
               value={weeks}
               onChange={(e) => setWeeks(Number(e.target.value))}
               className="w-full h-3 accent-[var(--color-primary)] cursor-grab active:cursor-grabbing mb-10"
               aria-label="Streak weeks"
             />
             <div className="grid grid-cols-3 gap-4">
-              {LOOT.map((l) => {
+              {loot.map((l) => {
                 const unlocked = weeks >= l.weeks;
                 return (
                   <motion.div
@@ -205,7 +230,7 @@ export const MembersLanding: React.FC<{ go: (p: string) => void }> = ({ go }) =>
                       {l.emoji}
                     </motion.div>
                     <div className="text-xs sm:text-sm font-bold text-ink">{l.name}</div>
-                    <div className="font-pixel text-[10px] text-ink-4 mt-1">{l.weeks} WEEKS</div>
+                    <div className="font-pixel text-[10px] text-ink-4 mt-1">{l.weeks} weeks</div>
                     {!unlocked && <Lock className="w-4 h-4 text-ink-4 absolute top-3 right-3" />}
                   </motion.div>
                 );
@@ -221,10 +246,10 @@ export const MembersLanding: React.FC<{ go: (p: string) => void }> = ({ go }) =>
               >
                 {next ? (
                   <>
-                    <b className="text-t-primary">{next.weeks - weeks} more weeks</b> to unlock the {next.name}.
+                    <b className="text-t-primary">{next.weeks - weeks} more week{next.weeks - weeks === 1 ? '' : 's'}</b> to {say('unlock', 'earn')} the {next.name}.
                   </>
                 ) : (
-                  <>All loot unlocked. Now go for the monthly top-3 cap 🧢</>
+                  <>{say('All loot unlocked. Now go', 'You earned it all. Now go')} for the monthly top-3 cap 🧢</>
                 )}
               </motion.p>
             </AnimatePresence>

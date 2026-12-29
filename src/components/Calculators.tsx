@@ -192,7 +192,7 @@ const BMI: React.FC = () => {
       }
       results={
         <>
-          <Result big label="YOUR BMI" value={bmi} decimals={1} />
+          <Result big label="Your BMI" value={bmi} decimals={1} />
           <Verdict text={verdict as string} tone={tone as 'good'} />
           <Scale5
             value={bmi}
@@ -206,8 +206,8 @@ const BMI: React.FC = () => {
             ]}
           />
           <div className="grid grid-cols-2 gap-3">
-            <Result label="HEALTHY FROM" value={lo} decimals={1} suffix=" kg" />
-            <Result label="HEALTHY TO" value={hi} decimals={1} suffix=" kg" />
+            <Result label="Healthy from" value={lo} decimals={1} suffix=" kg" />
+            <Result label="Healthy to" value={hi} decimals={1} suffix=" kg" />
           </div>
         </>
       }
@@ -236,11 +236,11 @@ const BMR: React.FC = () => {
       results={
         <>
           <Result big label="BMR · KCAL / DAY AT REST" value={bmr} />
-          <Result label="DAILY BURN (TDEE)" value={bmr * k} suffix=" kcal" />
+          <Result label="Daily burn (TDEE)" value={bmr * k} suffix=" kcal" />
           <div className="grid grid-cols-3 gap-3">
-            <Result label="LOSE 0.5KG/WK" value={bmr * k - 500} />
-            <Result label="MAINTAIN" value={bmr * k} />
-            <Result label="GAIN 0.25KG/WK" value={bmr * k + 275} />
+            <Result label="Lose 0.5kg/wk" value={bmr * k - 500} />
+            <Result label="Maintain" value={bmr * k} />
+            <Result label="Gain 0.25kg/wk" value={bmr * k + 275} />
           </div>
           <Note>Mifflin–St Jeor equation × activity factor.</Note>
         </>
@@ -274,14 +274,14 @@ const Protein: React.FC = () => {
       }
       results={
         <>
-          <Result big label="DAILY PROTEIN TARGET" value={mid} suffix=" g" />
+          <Result big label="Daily protein target" value={mid} suffix=" g" />
           <div className="grid grid-cols-2 gap-3">
-            <Result label="LOW END" value={L.lo * w} suffix=" g" />
-            <Result label="HIGH END" value={L.hi * w} suffix=" g" />
+            <Result label="Low end" value={L.lo * w} suffix=" g" />
+            <Result label="High end" value={L.hi * w} suffix=" g" />
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Result label="PER MEAL (4 MEALS)" value={mid / 4} suffix=" g" />
-            <Result label="FROM PROTEIN" value={mid * 4} suffix=" kcal" />
+            <Result label="Per meal (4 meals)" value={mid / 4} suffix=" g" />
+            <Result label="From protein" value={mid * 4} suffix=" kcal" />
           </div>
           <Note>Healthy adults need roughly 0.8–2 g per kg depending on training.</Note>
         </>
@@ -308,7 +308,7 @@ const WHR: React.FC = () => {
       }
       results={
         <>
-          <Result big label="WAIST-TO-HIP RATIO" value={r} decimals={2} />
+          <Result big label="Waist-to-hip ratio" value={r} decimals={2} />
           <Verdict text={v as string} tone={tone as 'good'} />
           <Scale5
             value={r}
@@ -344,9 +344,9 @@ const Bench: React.FC = () => {
       }
       results={
         <>
-          <Result big label="ESTIMATED 1 REP MAX" value={orm} decimals={1} suffix=" kg" />
+          <Result big label="Estimated 1 rep max" value={orm} decimals={1} suffix=" kg" />
           <div className="rounded-2xl bg-base border border-line/12 p-4">
-            <div className="font-pixel text-[10px] text-ink-4 mb-3">TRAINING LOADS</div>
+            <div className="font-pixel text-[10px] text-ink-4 mb-3">Training loads</div>
             <div className="space-y-1.5">
               {table.map((p, i) => (
                 <div key={p} className="flex items-center gap-3 text-xs">
@@ -403,7 +403,7 @@ const Intensity: React.FC = () => {
                   <div className="font-display text-2xl text-ink">
                     <AnimatedNumber value={pct} suffix="%" />
                   </div>
-                  <div className="font-pixel text-[9px] text-ink-4">EFFORT</div>
+                  <div className="font-pixel text-[9px] text-ink-4">Effort</div>
                 </div>
               }
             />
@@ -467,14 +467,14 @@ const Gain: React.FC = () => {
       }
       results={
         <>
-          <Result big label="EAT THIS MUCH DAILY" value={diff ? tdee + surplus : tdee} suffix=" kcal" />
+          <Result big label="Eat this much daily" value={diff ? tdee + surplus : tdee} suffix=" kcal" />
           <div className="grid grid-cols-2 gap-3">
-            <Result label="MAINTENANCE" value={tdee} suffix=" kcal" />
-            <Result label="DAILY SURPLUS" value={diff ? surplus : 0} prefix="+" suffix=" kcal" />
+            <Result label="Maintenance" value={tdee} suffix=" kcal" />
+            <Result label="Daily surplus" value={diff ? surplus : 0} prefix="+" suffix=" kcal" />
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Result label="TO GAIN" value={diff} decimals={1} suffix=" kg" />
-            <Result label="TIME NEEDED" value={Math.ceil(weeks)} suffix=" wks" />
+            <Result label="To gain" value={diff} decimals={1} suffix=" kg" />
+            <Result label="Time needed" value={Math.ceil(weeks)} suffix=" wks" />
           </div>
           <Note>About 7,700 kcal ≈ 1 kg of body weight. Slower gains keep more of it as muscle. Pair with ~1.6–2 g/kg protein.</Note>
         </>
@@ -514,11 +514,11 @@ const Creatine: React.FC = () => {
       }
       results={
         <>
-          <Result big label="CREATINE PER DAY" value={dose} decimals={1} suffix=" g" />
+          <Result big label="Creatine per day" value={dose} decimals={1} suffix=" g" />
           {mode === 'load' && (
             <div className="grid grid-cols-2 gap-3">
-              <Result label="SPLIT INTO 4 DOSES" value={dose / 4} decimals={1} suffix=" g each" />
-              <Result label="THEN MAINTAIN AT" value={Math.min(5, Math.max(3, 0.03 * w))} decimals={1} suffix=" g/day" />
+              <Result label="Split into 4 doses" value={dose / 4} decimals={1} suffix=" g each" />
+              <Result label="Then maintain at" value={Math.min(5, Math.max(3, 0.03 * w))} decimals={1} suffix=" g/day" />
             </div>
           )}
           <Note>Common sports-nutrition guidance: loading ≈ 0.3 g/kg/day for 5–7 days, maintenance ≈ 3–5 g/day. Drink plenty of water. Check with a doctor if you have kidney issues.</Note>
@@ -560,9 +560,9 @@ export const Calculators: React.FC<{ active?: string; go: (p: string) => void }>
           <motion.div key="grid" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <Reveal>
               <p className="font-pixel text-xs text-t-primary tracking-widest mb-3">
-                <Activity className="w-4 h-4 inline -mt-1 mr-1" /> TOOLS
+                <Activity className="w-4 h-4 inline -mt-1 mr-1" /> Tools
               </p>
-              <h1 className="font-display text-4xl sm:text-6xl text-t-primary neon mb-3">FITNESS TOOLS</h1>
+              <h1 className="font-display text-4xl sm:text-6xl text-t-primary neon mb-3">Fitness tools</h1>
               <p className="text-ink-3 mb-10 max-w-2xl">Quick reference numbers for your training and nutrition. Drag the sliders and the results update live.</p>
             </Reveal>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">

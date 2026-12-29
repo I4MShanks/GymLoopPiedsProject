@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { animate, motion, useInView } from 'motion/react';
+import { useSay } from '../../lib/theme';
 
 /** Fades + slides children in when they scroll into view. */
 export const Reveal: React.FC<{ children: React.ReactNode; delay?: number; className?: string; y?: number }> = ({
@@ -104,29 +105,31 @@ export function useLiveValue(start: number, min: number, max: number, everyMs = 
   return v;
 }
 
-const FEED = [
-  'Riya checked in · +50 XP',
-  'Kabir hit a 15-week streak 🔥',
-  'Iron Den is CHILL right now · 31% full',
-  'Aman unlocked the Loop Tee 👕',
-  'Squat challenge 612 / 1,000',
-  'Sneha joined as a Founding Member ⭐',
-  'Best window today: 2–4 PM',
-];
-
 /** Endless ticker of live gym activity. */
-export const LiveTicker: React.FC = () => (
-  <div className="relative overflow-hidden border-y border-line/10 bg-surface/60 backdrop-blur py-3">
-    <div className="marquee gap-10 pr-10">
-      {[...FEED, ...FEED].map((t, i) => (
-        <span key={i} className="flex items-center gap-2.5 font-pixel text-[11px] tracking-wider text-ink-3 whitespace-nowrap">
-          <span className="live-dot" />
-          {t}
-        </span>
-      ))}
+export const LiveTicker: React.FC = () => {
+  const say = useSay();
+  const feed = [
+    `Riya checked in · +50 ${say('PTS', 'points')}`,
+    'Kabir hit a 19-week streak 🔥',
+    `Iron Den is ${say('CHILL', 'quiet')} right now · 31% full`,
+    `Aman ${say('unlocked', 'earned')} the keychain 🔑`,
+    'Squat challenge 612 / 1,000',
+    'Sneha joined as a Founding Member ⭐',
+    `Best ${say('window', 'time')} today: 2–4 PM`,
+  ];
+  return (
+    <div className="relative overflow-hidden border-y border-line/10 bg-surface/60 backdrop-blur py-3">
+      <div className="marquee gap-10 pr-10">
+        {[...feed, ...feed].map((t, i) => (
+          <span key={i} className="flex items-center gap-2.5 font-pixel text-[11px] tracking-wider text-ink-3 whitespace-nowrap">
+            <span className="live-dot" />
+            {t}
+          </span>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /** Animated circular gauge. */
 export const Ring: React.FC<{ pct: number; size?: number; label?: React.ReactNode }> = ({ pct, size = 120, label }) => {

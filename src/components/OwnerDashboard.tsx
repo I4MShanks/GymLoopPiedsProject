@@ -24,6 +24,7 @@ import {
   OwnerTab,
   RewardTier,
 } from '../types/gymloop';
+import { useSay } from '../lib/theme';
 
 interface OwnerDashboardProps {
   peopleInside: number;
@@ -51,6 +52,9 @@ const SIDEBAR_ITEMS: { id: OwnerTab; label: string; icon: React.ReactNode }[] = 
   { id: 'settings', label: 'Settings', icon: <Settings className="w-4 h-4" /> },
 ];
 
+const statusColour = (status: GymMemberRecord['status']) =>
+  status === 'At Risk' ? 'text-t-accent' : status === 'Inside Now' ? 'text-t-primary' : 'text-t-sky';
+
 export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
   peopleInside,
   capacity,
@@ -66,6 +70,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
   broadcasts,
   onSendBroadcast,
 }) => {
+  const say = useSay();
   const [activeTab, setActiveTab] = useState<OwnerTab>('overview');
   const [hoveredHour, setHoveredHour] = useState<HourlyCrowdPoint | null>(null);
   const [showChallengeModal, setShowChallengeModal] = useState(false);
@@ -82,9 +87,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
   const [memberFilter, setMemberFilter] = useState<'All' | 'On Streak' | 'At Risk' | 'Inside Now'>('All');
 
   // Broadcast Form state
-  const [bcTitle, setBcTitle] = useState('Off-peak 2x XP starts now');
+  const [bcTitle, setBcTitle] = useState('Off-peak 2x points starts now');
   const [bcMessage, setBcMessage] = useState(
-    'Benches are 80% open from 1–4 PM. Clock in via QR for double XP!'
+    'The gym is quiet from 1–4 PM. Check in then for double points!'
   );
   const [bcAudience, setBcAudience] = useState('All 248 active members');
   const [bcSentFeedback, setBcSentFeedback] = useState(false);
@@ -131,16 +136,16 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
   });
 
   return (
-    <div className="rounded-3xl bg-base border border-line/12 overflow-hidden sticker-card grid grid-cols-1 lg:grid-cols-12 min-h-[680px]">
+    <div className="rounded-3xl bg-base border border-line/12 overflow-hidden sticker-card grid grid-cols-1 lg:grid-cols-12 lg:min-h-[680px]">
       {/* Sidebar */}
       <aside className="lg:col-span-3 xl:col-span-2 bg-base border-b lg:border-b-0 lg:border-r border-line/10 p-5 flex flex-col justify-between gap-6">
         <div>
           <div className="mb-6">
             <div className="font-display text-xl tracking-tight text-t-primary text-arcade-shadow-sm">
-              GYMLOOP
+              {say('GYMLOOP', 'GymLoop')}
             </div>
             <div className="font-pixel text-[9px] text-ink-4 tracking-wider mt-1">
-              OWNER · IRON DEN
+              Owner · Iron Den
             </div>
           </div>
 
@@ -151,15 +156,18 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setActiveTab(item.id)}
+                  onClick={(e) => {
+                    setActiveTab(item.id);
+                    e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                  }}
                   className={`min-h-[42px] px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-primary text-onbright shadow-[0_0_20px_rgba(255,214,0,0.22)]'
+                      ? 'bg-primary text-onbright shadow-[0_0_20px_color-mix(in_oklab,var(--c-primary)_22%,transparent)]'
                       : 'text-ink-3 hover:bg-line/6 hover:text-ink'
                   }`}
                 >
                   {item.icon}
-                  <span>{item.label}</span>
+                  <span>{item.id === 'broadcast' ? say(item.label, 'Messages') : item.label}</span>
                 </button>
               );
             })}
@@ -169,7 +177,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
         {/* Plan Card */}
         <div className="hidden lg:block rounded-2xl bg-surface border border-coin/40 p-4">
           <div className="font-pixel text-[9px] text-t-coin tracking-wider mb-1">
-            PLAN · GROWTH
+            {say('PLAN · GROWTH', 'Growth plan')}
           </div>
           <div className="text-xs font-semibold text-ink tabular-nums mb-2">
             248 / 300 members
@@ -185,9 +193,11 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
         {/* Top Row */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs text-ink-4 tabular-nums mb-1">Sat, 21 Nov · 2:05 PM</p>
+            <p className="text-xs text-ink-4 tabular-nums mb-1">
+              {new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} · 2:05 PM
+            </p>
             <h1 className="font-display text-2xl sm:text-3xl text-ink tracking-tight">
-              Good afternoon, boss 👋
+              {say('Good afternoon, boss 👋', 'Good afternoon 👋')}
             </h1>
           </div>
 
@@ -208,29 +218,29 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
               <div className="rounded-2xl bg-surface border border-line/10 p-5">
                 <span className="font-pixel text-[9px] text-ink-4 tracking-wider block mb-2">
-                  INSIDE NOW
+                  Inside now
                 </span>
                 <div className="font-display text-4xl text-t-primary tabular-nums mb-1.5">
                   {peopleInside}
                 </div>
                 <p className="text-xs text-ink-3 tabular-nums">
-                  {occupancyPct}% capacity · {occupancyPct < 45 ? 'Chill' : occupancyPct < 75 ? 'Busy' : 'Packed'}
+                  {occupancyPct}% {say('capacity', 'full')} · {occupancyPct < 45 ? say('Chill', 'Quiet') : occupancyPct < 75 ? 'Busy' : 'Packed'}
                 </p>
               </div>
 
               <div className="rounded-2xl bg-surface border border-line/10 p-5">
                 <span className="font-pixel text-[9px] text-ink-4 tracking-wider block mb-2">
-                  APP ADOPTION
+                  {say('App adoption', 'Using the app')}
                 </span>
                 <div className="font-display text-4xl text-t-sky tabular-nums mb-1.5">
                   82%
                 </div>
-                <p className="text-xs text-t-primary font-medium">▲ goal 80% hit</p>
+                <p className="text-xs text-t-primary font-medium">{say('▲ goal 80% hit', '▲ above the 80% goal')}</p>
               </div>
 
               <div className="rounded-2xl bg-surface border border-line/10 p-5">
                 <span className="font-pixel text-[9px] text-ink-4 tracking-wider block mb-2">
-                  ON A STREAK
+                  On a streak
                 </span>
                 <div className="font-display text-4xl text-t-coin tabular-nums mb-1.5">
                   164
@@ -240,7 +250,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
 
               <div className="rounded-2xl bg-raised border border-accent p-5">
                 <span className="font-pixel text-[9px] text-t-accent tracking-wider block mb-2">
-                  DROP-OFF RISK
+                  {say('Drop-off risk', 'At risk of leaving')}
                 </span>
                 <div className="font-display text-4xl text-t-accent tabular-nums mb-1.5">
                   {pendingRiskCount}
@@ -258,7 +268,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                     <h2 className="text-sm font-bold text-ink">Busiest hours · this week</h2>
                     {hoveredHour && (
                       <p className="text-xs text-t-sky tabular-nums mt-0.5">
-                        {hoveredHour.hourLabel}: avg {hoveredHour.count} members ({hoveredHour.benchFreePct}% benches open)
+                        {hoveredHour.hourLabel}: avg {hoveredHour.count} members ({Math.round((hoveredHour.count / capacity) * 100)}% full)
                       </p>
                     )}
                   </div>
@@ -308,8 +318,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                   <div className="flex items-center gap-2">
                     <Lightbulb className="w-4 h-4 text-t-coin shrink-0" />
                     <span>
-                      Run a <strong className="text-t-sky">&ldquo;Off-peak 2x XP&rdquo;</strong>{' '}
-                      challenge 1–4 PM to shift ~15% of the evening rush.
+                      Run {say('a', 'an')} <strong className="text-t-sky">&ldquo;Off-peak 2x points&rdquo;</strong>{' '}
+                      challenge 1–4 PM to {say('shift ~15%', 'move about 15%')} of the evening rush.
                     </span>
                   </div>
                   {offPeakChallenge && (
@@ -322,7 +332,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                           : 'bg-sky text-onbright hover:bg-sky-hi'
                       }`}
                     >
-                      {offPeakChallenge.active ? 'Active in App ✓' : 'Launch Challenge'}
+                      {offPeakChallenge.active ? say('Active in App ✓', 'Live in the app ✓') : say('Launch Challenge', 'Start challenge')}
                     </button>
                   )}
                 </div>
@@ -370,7 +380,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                 </div>
 
                 <p className="text-xs font-medium text-t-coin mt-4 pt-3 border-t border-line/8">
-                  Keeping 2 members/month pays for GymLoop.
+                  Keeping 2 members{say('/month', ' a month')} pays for GymLoop.
                 </p>
               </div>
             </div>
@@ -414,44 +424,39 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-line/10 text-ink-4 font-pixel text-[9px]">
-                    <th className="py-3 pr-4">MEMBER</th>
-                    <th className="py-3 px-4">STATUS</th>
-                    <th className="py-3 px-4 text-right">STREAK</th>
-                    <th className="py-3 px-4 text-right">THIS WK</th>
-                    <th className="py-3 px-4 text-right">POINTS</th>
-                    <th className="py-3 pl-4 text-right">LAST VISIT</th>
+                    <th className="py-3 pr-2 sm:pr-4">Member</th>
+                    <th className="py-3 px-4 hidden sm:table-cell">Status</th>
+                    <th className="py-3 px-2 sm:px-4 text-right">Streak</th>
+                    <th className="py-3 px-2 sm:px-4 text-right">{say('This wk', 'Week')}</th>
+                    <th className="py-3 pl-2 sm:px-4 text-right">{say('PTS', 'Points')}</th>
+                    <th className="py-3 pl-4 text-right hidden sm:table-cell">Last visit</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line/6">
                   {filteredMembers.map((m) => (
                     <tr key={m.id} className="hover:bg-line/[0.03]">
-                      <td className="py-3 pr-4 font-bold text-ink">
+                      <td className="py-3 pr-2 sm:pr-4 font-bold text-ink">
                         {m.name}{' '}
-                        <span className="text-[11px] font-normal text-ink-4">LVL {m.level}</span>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span
-                          className={`font-semibold ${
-                            m.status === 'At Risk'
-                              ? 'text-t-accent'
-                              : m.status === 'Inside Now'
-                                ? 'text-t-primary'
-                                : 'text-t-sky'
-                          }`}
-                        >
+                        <span className="text-[11px] font-normal text-ink-4 whitespace-nowrap">{say(`LVL ${m.level}`, `${m.weeklyGoal}-day goal`)}</span>
+                        {/* phones: status and last visit go under the name so the table fits */}
+                        <span className={`sm:hidden block mt-0.5 text-[11px] font-semibold ${statusColour(m.status)}`}>
                           {m.status}
+                          {m.status === 'At Risk' && <span className="font-normal text-ink-4"> · {m.lastVisit}</span>}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right tabular-nums text-ink">
-                        {m.streakWeeks} wks
+                      <td className="py-3 px-4 hidden sm:table-cell">
+                        <span className={`font-semibold ${statusColour(m.status)}`}>{m.status}</span>
                       </td>
-                      <td className="py-3 px-4 text-right tabular-nums text-ink-3">
+                      <td className="py-3 px-2 sm:px-4 text-right tabular-nums text-ink whitespace-nowrap">
+                        {m.streakWeeks} {say('wks', m.streakWeeks === 1 ? 'week' : 'weeks')}
+                      </td>
+                      <td className="py-3 px-2 sm:px-4 text-right tabular-nums text-ink-3">
                         {m.thisWeekCount}/{m.weeklyGoal}
                       </td>
-                      <td className="py-3 px-4 text-right tabular-nums text-t-coin font-semibold">
+                      <td className="py-3 pl-2 sm:px-4 text-right tabular-nums text-t-coin font-semibold">
                         {m.points}
                       </td>
-                      <td className="py-3 pl-4 text-right text-ink-4">{m.lastVisit}</td>
+                      <td className="py-3 pl-4 text-right text-ink-4 hidden sm:table-cell">{m.lastVisit}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -464,12 +469,15 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
         {activeTab === 'crowd' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="rounded-2xl bg-surface border border-line/10 p-6 space-y-4">
-              <span className="font-pixel text-[10px] text-t-primary">REAL-TIME FLOOR LOAD</span>
+              <span className="font-pixel text-[10px] text-t-primary">Live headcount from check-ins</span>
               <div className="font-display text-5xl text-ink tabular-nums">
                 {peopleInside} <span className="text-xl text-ink-4">/ {capacity}</span>
               </div>
               <p className="text-xs text-ink-3">
-                Current occupancy is {occupancyPct}%. Peak forecast hits 60 members at 5:00 PM.
+                {say(
+                  `Current occupancy is ${occupancyPct}%. Peak forecast hits 60 members at 6:00 PM.`,
+                  `The gym is ${occupancyPct}% full. The busiest hour today should be 6 PM, with about 60 people.`
+                )}
               </p>
               <div className="h-3 rounded-full bg-base overflow-hidden">
                 <div
@@ -480,11 +488,11 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
             </div>
 
             <div className="rounded-2xl bg-surface border border-line/10 p-6 space-y-3">
-              <span className="font-pixel text-[10px] text-t-sky">EVENING RUSH RELIEF</span>
-              <h3 className="font-display text-xl text-ink">Shift 15% to 1–4 PM</h3>
+              <span className="font-pixel text-[10px] text-t-sky">{say('Evening rush relief', 'Ease the evening rush')}</span>
+              <h3 className="font-display text-xl text-ink">{say('Shift', 'Move')} 15% to 1–4 PM</h3>
               <p className="text-xs text-ink-3 leading-relaxed">
-                Off-peak 2x XP challenges incentivize students with afternoon free slots to scan in
-                before 4 PM, freeing squat racks during the 6 PM rush.
+                Off-peak 2x points challenges give members a reason to train before 4 PM,
+                easing the 6–9 PM rush.
               </p>
               {offPeakChallenge && (
                 <button
@@ -492,7 +500,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                   onClick={() => onToggleChallenge(offPeakChallenge.id)}
                   className="min-h-[42px] px-4 py-2 rounded-xl bg-sky text-onbright text-xs font-bold cursor-pointer"
                 >
-                  {offPeakChallenge.active ? 'Pause Off-Peak 2x XP' : 'Activate Off-Peak 2x XP'}
+                  {offPeakChallenge.active ? 'Pause off-peak 2x points' : say('Activate off-peak 2x points', 'Start off-peak 2x points')}
                 </button>
               )}
             </div>
@@ -512,9 +520,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="text-base font-bold text-ink">{ch.title}</h3>
+                        <h3 className="text-[1rem] font-bold text-ink">{ch.title}</h3>
                         <p className="text-xs text-ink-4">
-                          {ch.windowLabel} · +{ch.xpBonus} XP
+                          {ch.windowLabel} · +{ch.xpBonus} {say('PTS', 'points')}
                         </p>
                       </div>
                       <button
@@ -554,19 +562,21 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
             {rewards.map((rw) => (
               <div
                 key={rw.id}
-                className="rounded-2xl bg-surface border border-line/10 p-5 flex items-start justify-between gap-4"
+                className="rounded-2xl bg-surface border border-line/10 p-5"
               >
                 <div className="flex items-start gap-3">
                   <span className="text-3xl">{rw.icon}</span>
-                  <div>
-                    <h3 className="text-base font-bold text-ink">{rw.name}</h3>
-                    <p className="text-xs text-t-sky font-semibold">{rw.requirementLabel}</p>
+                  <div className="flex-1 min-w-0">
+                    <span className="float-right ml-3 mt-1 font-mono text-xs text-t-primary tabular-nums">
+                      {rw.id === 'rw-1' ? '42 claimed' : rw.isTopMonthly ? '3 a month' : 'Sent when earned'}
+                    </span>
+                    <h3 className="text-[1rem] font-bold text-ink">{rw.name}</h3>
+                    <p className="text-xs text-t-sky font-semibold">
+                      {rw.weeksByGoal ? `${rw.weeksByGoal[4]} / ${rw.weeksByGoal[3]} weeks on a 4-day / 3-day goal` : rw.requirementLabel}
+                    </p>
                     <p className="text-xs text-ink-4 mt-1">{rw.description}</p>
                   </div>
                 </div>
-                <span className="font-mono text-xs text-t-primary tabular-nums shrink-0">
-                  {rw.targetWeeks === 5 ? '42 claimed' : rw.targetWeeks === 20 ? '14 in stock' : 'Pre-order'}
-                </span>
               </div>
             ))}
           </div>
@@ -579,14 +589,14 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
               onSubmit={handleBroadcastSubmit}
               className="lg:col-span-7 rounded-2xl bg-surface border border-line/10 p-6 space-y-4"
             >
-              <h2 className="font-display text-lg text-ink">Send Push Broadcast</h2>
+              <h2 className="font-display text-lg text-ink">{say('Send Push Broadcast', 'Message your members')}</h2>
               <p className="text-xs text-ink-4">
-                Appears live inside the Member App banner at Iron Den.
+                {say('Appears live inside the Member App banner at Iron Den.', 'It shows at the top of the member app.')}
               </p>
 
               <div>
                 <label className="block text-xs font-semibold text-ink-3 mb-1.5">
-                  Headline
+                  {say('Headline', 'Title')}
                 </label>
                 <input
                   type="text"
@@ -610,7 +620,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-ink-3 mb-1.5">
-                  Audience
+                  {say('Audience', 'Send to')}
                 </label>
                 <select
                   value={bcAudience}
@@ -619,7 +629,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                 >
                   <option>All 248 active members</option>
                   <option>Drop-off risk members (11)</option>
-                  <option>Evening rush regulars (5–8 PM)</option>
+                  <option>Evening rush regulars (6–9 PM)</option>
                 </select>
               </div>
 
@@ -628,19 +638,19 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                 className="min-h-[46px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hi text-onbright text-xs font-bold flex items-center gap-2 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
-                <span>Send to Member App</span>
+                <span>{say('Send to Member App', 'Send message')}</span>
               </button>
 
               {bcSentFeedback && (
                 <p className="text-xs font-semibold text-t-primary flex items-center gap-1.5">
-                  <Check className="w-4 h-4" /> Broadcast delivered to Member App!
+                  <Check className="w-4 h-4" /> {say('Broadcast delivered to Member App!', 'Sent to the member app.')}
                 </p>
               )}
             </form>
 
             <div className="lg:col-span-5 rounded-2xl bg-surface border border-line/10 p-6 space-y-3">
               <h3 className="font-pixel text-[10px] text-ink-4 tracking-wider">
-                SENT HISTORY
+                {say('Sent history', 'Sent before')}
               </h3>
               {broadcasts.map((b) => (
                 <div key={b.id} className="rounded-xl bg-base border border-line/8 p-3.5">
@@ -658,10 +668,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
         {/* SETTINGS TAB */}
         {activeTab === 'settings' && (
           <div className="max-w-lg rounded-2xl bg-surface border border-line/10 p-6 space-y-4">
-            <h2 className="font-display text-lg text-ink">Iron Den Configuration</h2>
+            <h2 className="font-display text-lg text-ink">{say('Iron Den Configuration', 'Iron Den settings')}</h2>
             <div>
               <label className="block text-xs font-semibold text-ink-3 mb-1.5">
-                Gym Floor Capacity (used for Chill/Busy/Packed ring)
+                {say('Gym Floor Capacity (used for Chill/Busy/Packed ring)', 'How many people fit in the gym? (sets Quiet, Busy and Packed)')}
               </label>
               <input
                 type="number"
@@ -684,11 +694,11 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
               }}
               className="min-h-[44px] px-5 py-2.5 rounded-xl bg-primary text-onbright text-xs font-bold cursor-pointer"
             >
-              Save Capacity
+              {say('Save Capacity', 'Save')}
             </button>
             {settingsSaved && (
               <p className="text-xs text-t-primary font-semibold">
-                Capacity updated across Member &amp; Boss views.
+                {say('Capacity updated across Member & Boss views.', 'Saved for you and your members.')}
               </p>
             )}
           </div>
@@ -700,7 +710,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-md rounded-3xl bg-surface border border-line/15 p-6 sticker-card">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display text-xl text-ink">Launch Gym Challenge</h2>
+              <h2 className="font-display text-xl text-ink">{say('Launch Gym Challenge', 'New challenge')}</h2>
               <button
                 type="button"
                 onClick={() => setShowChallengeModal(false)}
@@ -714,7 +724,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
             <form onSubmit={handleSubmitChallenge} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-ink-3 mb-1">
-                  Challenge Title
+                  {say('Challenge Title', 'Name')}
                 </label>
                 <input
                   type="text"
@@ -754,7 +764,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-ink-3 mb-1">
-                    XP Bonus
+                    {say('Points Bonus', 'Points')}
                   </label>
                   <input
                     type="number"
@@ -765,7 +775,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-ink-3 mb-1">
-                    Window
+                    {say('Window', 'When')}
                   </label>
                   <input
                     type="text"
@@ -780,7 +790,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                 type="submit"
                 className="w-full min-h-[48px] rounded-2xl bg-primary hover:bg-primary-hi text-onbright font-display text-sm tracking-wide cursor-pointer"
               >
-                PUBLISH TO IRON DEN →
+                {say('PUBLISH TO IRON DEN →', 'Start the challenge →')}
               </button>
             </form>
           </div>

@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { Award, Check, Copy, Gift, Lock, Share2, Sparkles } from 'lucide-react';
 import { RewardTier } from '../types/gymloop';
+import { SEASON_WEEKS, weeksToRestore } from '../lib/rewards';
+import { useSay } from '../lib/theme';
 
 interface LootAndProfileProps {
   initialSection: 'loot' | 'profile';
   memberName: string;
   level: number;
   titleBadge: string;
+  weeklyGoal: number;
   streakWeeks: number;
   totalCheckIns: number;
   bestStreak: number;
@@ -19,14 +22,17 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
   memberName,
   level,
   titleBadge,
+  weeklyGoal,
   streakWeeks,
   totalCheckIns,
   bestStreak,
   rewards,
   onClaimReward,
 }) => {
+  const say = useSay();
   const [activeTab, setActiveTab] = useState<'loot' | 'profile'>(initialSection);
-  const [selectedReward, setSelectedReward] = useState<RewardTier>(rewards[1] ?? rewards[0]);
+  const [selectedRewardId, setSelectedRewardId] = useState<string>((rewards[1] ?? rewards[0]).id);
+  const nextRewardId = rewards.find((r) => !r.unlocked && !r.isTopMonthly)?.id;
   const [referralCopied, setReferralCopied] = useState(false);
 
   React.useEffect(() => {
@@ -34,7 +40,7 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
   }, [initialSection]);
 
   const handleCopyReferral = () => {
-    const referralCode = 'GYMLOOP-PARTH-2X';
+    const referralCode = 'GYMLOOP-PARTH';
     if (navigator.clipboard) {
       navigator.clipboard.writeText(`Join me at Iron Den on GymLoop! Code: ${referralCode}`).catch(() => {});
     }
@@ -48,10 +54,10 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="font-pixel text-[10px] text-t-coin tracking-wider block mb-2">
-            SEASON 2027 · WEEK {streakWeeks}/52
+            Your season · Week {Math.min(SEASON_WEEKS, streakWeeks + 1)}/{SEASON_WEEKS}
           </span>
           <h1 className="font-display text-3xl sm:text-4xl text-ink tracking-tight">
-            {activeTab === 'loot' ? 'Reward track 🎁' : 'Player card & inventory'}
+            {activeTab === 'loot' ? 'Reward track 🎁' : say('Player card & inventory', 'Your profile')}
           </h1>
         </div>
 
@@ -63,7 +69,7 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
               activeTab === 'loot' ? 'bg-accent text-white' : 'text-ink-3 hover:text-ink'
             }`}
           >
-            Reward Track
+            {say('Reward Track', 'Reward track')}
           </button>
           <button
             type="button"
@@ -72,7 +78,7 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
               activeTab === 'profile' ? 'bg-primary text-onbright' : 'text-ink-3 hover:text-ink'
             }`}
           >
-            Profile &amp; Loot
+            {say('Profile & Loot', 'Profile')}
           </button>
         </div>
       </div>
@@ -86,7 +92,7 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
           }`}
         >
           <div className="flex items-center justify-between mb-5">
-            <h2 className="font-display text-xl text-ink">Battle-pass merch path</h2>
+            <h2 className="font-display text-xl text-ink">{say('Battle-pass merch path', 'Your merch path')}</h2>
             <span className="text-xs text-ink-4">Can&apos;t be bought. Only earned.</span>
           </div>
 
@@ -95,17 +101,17 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
               const progressPct = item.isTopMonthly
                 ? 0
                 : Math.min(100, Math.round((streakWeeks / item.targetWeeks) * 100));
-              const isSelected = selectedReward.id === item.id;
-              const isActiveTrack = !item.unlocked && item.targetWeeks === 20;
+              const isSelected = selectedRewardId === item.id;
+              const isActiveTrack = item.id === nextRewardId;
 
               return (
                 <div
                   key={item.id}
-                  className={`w-full rounded-2xl p-4 border transition-all relative ${
+                  className={`card-reward w-full rounded-2xl p-4 border transition-all relative ${
                     item.unlocked
                       ? 'bg-tint border-primary/70'
                       : isActiveTrack || isSelected
-                        ? 'bg-raised border-accent shadow-[0_0_20px_rgba(255,46,46,0.18)]'
+                        ? 'bg-raised border-accent shadow-[0_0_20px_color-mix(in_oklab,var(--c-accent)_18%,transparent)]'
                         : 'bg-base border-line/10 hover:border-line/25'
                   }`}
                 >
@@ -122,7 +128,7 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => setSelectedReward(item)}
+                    onClick={() => setSelectedRewardId(item.id)}
                     className="w-full text-left flex items-center justify-between gap-3 cursor-pointer"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
@@ -130,7 +136,7 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
                         {item.icon}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-base font-bold text-ink truncate">{item.name}</p>
+                        <p className="text-[1rem] font-bold text-ink truncate">{item.name}</p>
                         <p className="text-xs text-ink-3 tabular-nums">
                           {item.unlocked
                             ? `${item.targetWeeks} weeks`
@@ -146,7 +152,7 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
 
                     {item.unlocked ? (
                       <span className="font-pixel text-[10px] bg-primary text-onbright px-2.5 py-1.5 rounded-lg font-bold shrink-0">
-                        {item.claimed ? 'UNLOCKED' : 'CLAIM'}
+                        {item.claimed ? say('Unlocked', 'Earned') : 'Claim'}
                       </span>
                     ) : isActiveTrack ? (
                       <span className="font-pixel text-[10px] bg-accent text-white px-2.5 py-1.5 rounded-lg font-bold tabular-nums shrink-0">
@@ -177,9 +183,10 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
           </div>
 
           {/* Earn It Back Rule */}
-          <div className="mt-6 rounded-2xl bg-coin/8 border border-coin/45 p-4 text-xs sm:text-sm text-ink-2 leading-relaxed">
-            <strong className="text-t-coin">Missed a week?</strong> Use a 🧊 Streak Freeze, or finish 3 goal
-            weeks to earn your streak back.
+          <div className="card-rule mt-6 rounded-2xl bg-coin/8 border border-coin/45 p-4 text-xs sm:text-sm text-ink-2 leading-relaxed">
+            <strong className="text-t-coin">Missed a week?</strong> No freezes. Hit your goal for{' '}
+            {weeksToRestore(bestStreak)} weeks (20% of your longest streak) to earn it back. Your streak
+            follows you to any GymLoop gym.
           </div>
         </div>
 
@@ -197,11 +204,11 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
             </div>
             <h2 className="font-display text-2xl text-ink">{memberName}</h2>
             <p className="font-pixel text-[10px] text-t-sky tracking-widest mt-1 mb-3">
-              LVL {level} · {titleBadge}
+              {say(`LVL ${level} · ${titleBadge}`, `Iron Den · ${weeklyGoal} days a week`)}
             </p>
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-coin text-onbright text-xs font-bold">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Founding Member</span>
+              <span>{say('Founding Member', 'Founding member')}</span>
             </span>
           </div>
 
@@ -209,24 +216,24 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
           <div className="grid grid-cols-3 gap-2.5 mb-6">
             <div className="rounded-2xl bg-void border border-line/10 p-3 text-center">
               <div className="font-display text-2xl text-t-sky tabular-nums">{streakWeeks}</div>
-              <div className="font-pixel text-[9px] text-ink-4 mt-0.5">STREAK</div>
+              <div className="font-pixel text-[9px] text-ink-4 mt-0.5">Streak</div>
             </div>
             <div className="rounded-2xl bg-void border border-line/10 p-3 text-center">
               <div className="font-display text-2xl text-t-accent tabular-nums">
                 {totalCheckIns}
               </div>
-              <div className="font-pixel text-[9px] text-ink-4 mt-0.5">CHECK-INS</div>
+              <div className="font-pixel text-[9px] text-ink-4 mt-0.5">Check-ins</div>
             </div>
             <div className="rounded-2xl bg-void border border-line/10 p-3 text-center">
               <div className="font-display text-2xl text-t-primary tabular-nums">{bestStreak}</div>
-              <div className="font-pixel text-[9px] text-ink-4 mt-0.5">BEST</div>
+              <div className="font-pixel text-[9px] text-ink-4 mt-0.5">Best</div>
             </div>
           </div>
 
           {/* Inventory 4-slot grid */}
           <div className="mb-6">
             <h3 className="font-pixel text-[10px] text-ink-4 tracking-wider mb-3">
-              INVENTORY
+              {say('Inventory', 'Your merch')}
             </h3>
             <div className="grid grid-cols-4 gap-2.5">
               {rewards.map((item) => (
@@ -235,12 +242,12 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
                   title={item.name}
                   className={`aspect-square rounded-2xl flex flex-col items-center justify-center border transition-all ${
                     item.unlocked
-                      ? 'bg-tint border-primary shadow-[0_0_16px_rgba(255,214,0,0.2)]'
+                      ? 'bg-tint border-primary shadow-[0_0_16px_color-mix(in_oklab,var(--c-primary)_20%,transparent)]'
                       : 'bg-void border-line/10 opacity-45'
                   }`}
                 >
                   <span className="text-2xl">{item.icon}</span>
-                  <span className="text-[10px] font-medium text-ink-3 mt-1 truncate max-w-[90%]">
+                  <span className="text-[10px] font-medium text-ink-3 mt-1 truncate max-w-[90%] first-letter:uppercase">
                     {item.name.split(' ').pop()}
                   </span>
                 </div>
@@ -251,7 +258,7 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
           {/* Badges */}
           <div className="mb-6">
             <h3 className="font-pixel text-[10px] text-ink-4 tracking-wider mb-3">
-              BADGES
+              Badges
             </h3>
             <div className="flex flex-wrap gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-void border border-line/12 text-xs font-medium text-ink-2">
@@ -277,7 +284,7 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
           >
             <span className="flex items-center gap-2">
               <Gift className="w-4 h-4 text-t-accent" />
-              <span>Invite a friend → double streak week</span>
+              <span>Bring a friend to Iron Den</span>
             </span>
             {referralCopied ? (
               <span className="inline-flex items-center gap-1 text-t-primary">

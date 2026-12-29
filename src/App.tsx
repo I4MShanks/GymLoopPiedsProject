@@ -1,13 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Calculator, Camera, Gift, Home, Menu, Moon, Sun, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react';
+import { Calculator, Camera, Gift, Home, Menu, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react';
 import { useHashRoute } from './lib/router';
-import { useTheme } from './lib/theme';
+import { PlainTheme, ThemeId, ThemeOption, useSay, useTheme } from './lib/theme';
+import { buildRewardTrack } from './lib/rewards';
+import { demoLastVisit, demoWeekCount, todayIndex } from './lib/week';
 import { HomeLanding } from './components/landing/HomeLanding';
 import { MembersLanding } from './components/landing/MembersLanding';
 import { OwnersLanding } from './components/landing/OwnersLanding';
 import { Calculators } from './components/Calculators';
-import { DailyQuests, LeagueCard, MascotNudge, PowerUps, StreakCalendar, XpGoal, freezesEarned } from './components/gamify';
+import { DailyQuests, LeagueCard, MascotNudge, PowerUps, StreakCalendar, XpGoal } from './components/gamify';
 
 /* 8-bit blip using the Web Audio API (no sound files needed) */
 let audioCtx: AudioContext | null = null;
@@ -36,7 +38,6 @@ import {
   INITIAL_CHALLENGES,
   INITIAL_DROP_OFF_ALERTS,
   INITIAL_EXERCISES,
-  INITIAL_GYM_ZONES,
   INITIAL_HOURLY_CROWD,
   INITIAL_LEADERBOARD,
   INITIAL_MEMBER_ROSTER,
@@ -64,6 +65,7 @@ import { QrCheckIn } from './components/QrCheckIn';
 import { LeaderboardView } from './components/LeaderboardView';
 import { LootAndProfile } from './components/LootAndProfile';
 import { OwnerDashboard } from './components/OwnerDashboard';
+import { ThemePicker } from './components/ThemePicker';
 
 const MOBILE_BOTTOM_TABS: { id: MemberTab; label: string; icon: React.ReactNode }[] = [
   { id: 'home', label: 'Home', icon: <Home className="w-5 h-5" /> },
@@ -74,9 +76,18 @@ const MOBILE_BOTTOM_TABS: { id: MemberTab; label: string; icon: React.ReactNode 
 ];
 
 export default function App() {
+  const [theme, setTheme] = useTheme();
+  return (
+    <PlainTheme.Provider value={theme.plain}>
+      <GymLoop theme={theme} setTheme={setTheme} />
+    </PlainTheme.Provider>
+  );
+}
+
+function GymLoop({ theme, setTheme }: { theme: ThemeOption; setTheme: (id: ThemeId) => void }) {
+  const say = useSay();
   // Routing (each page has its own URL)
   const [path, go] = useHashRoute();
-  const [theme, toggleTheme] = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [xpToday, setXpToday] = useState(40);
   const [soundOn, setSoundOn] = useState<boolean>(() => {
@@ -134,8 +145,8 @@ export default function App() {
 
   // Live Shared Gym State (connects Member App & Owner Boss Mode)
   const [streakWeeks, setStreakWeeks] = useState<number>(12);
-  const [thisWeekCount, setThisWeekCount] = useState<number>(2);
-  const [totalCheckIns, setTotalCheckIns] = useState<number>(47);
+  const [thisWeekCount, setThisWeekCount] = useState<number>(demoWeekCount);
+  const [totalCheckIns, setTotalCheckIns] = useState<number>(() => 48 + demoWeekCount()); // 12 weeks of 4, plus this week
   const [peopleInside, setPeopleInside] = useState<number>(23);
   const [capacity, setCapacity] = useState<number>(75);
   const [lastUpdatedSeconds, setLastUpdatedSeconds] = useState<number>(30);
@@ -153,11 +164,22 @@ export default function App() {
   const [challenges, setChallenges] = useState<GymChallenge[]>(INITIAL_CHALLENGES);
 
   // Rewards
-  const [rewards, setRewards] = useState<RewardTier[]>(INITIAL_REWARD_TRACK);
+  const [rewardTiers, setRewardTiers] = useState<RewardTier[]>(INITIAL_REWARD_TRACK);
+  const rewards = useMemo(
+    () => buildRewardTrack(rewardTiers, weeklyGoal, streakWeeks),
+    [rewardTiers, weeklyGoal, streakWeeks]
+  );
+  const tshirtWeeks = rewards.find((r) => r.id === 'rw-2')?.targetWeeks ?? 20;
 
   // Owner Dashboard State
   const [dropOffAlerts, setDropOffAlerts] = useState<DropOffMember[]>(INITIAL_DROP_OFF_ALERTS);
-  const [memberRoster, setMemberRoster] = useState<GymMemberRecord[]>(INITIAL_MEMBER_ROSTER);
+  const [memberRoster, setMemberRoster] = useState<GymMemberRecord[]>(() =>
+    INITIAL_MEMBER_ROSTER.map((m) =>
+      m.name === 'Parth P.'
+        ? { ...m, thisWeekCount: demoWeekCount(), lastVisit: demoLastVisit() }
+        : { ...m, thisWeekCount: Math.min(m.thisWeekCount, todayIndex() + 1) } // no more check-ins than days so far
+    )
+  );
   const [broadcasts, setBroadcasts] = useState<BroadcastAnnouncement[]>(INITIAL_BROADCASTS);
 
   // Toast feedback
@@ -182,20 +204,37 @@ export default function App() {
     return idx >= 0 ? idx + 1 : 4;
   }, [syncedLeaderboard]);
 
+  const topScore = Math.max(...syncedLeaderboard.map((m) => m.points));
+
+  // Days done this week never show above the goal (e.g. after switching from 4 days to 3)
+  const weekDone = Math.min(thisWeekCount, weeklyGoal);
+
+  // The owner's member table shows the same numbers as the member app
+  const syncedRoster = useMemo(
+    () => memberRoster.map((m) => (m.name === 'Parth P.' ? { ...m, points, streakWeeks, weeklyGoal, thisWeekCount: weekDone } : m)),
+    [memberRoster, points, streakWeeks, weeklyGoal, weekDone]
+  );
+
+  const handleSetGoal = (goal: 3 | 4) => {
+    setWeeklyGoal(goal);
+    setSelectedDays((prev) => prev.slice(0, goal));
+  };
+
   const handleToggleDay = (dayKey: string) => {
     setSelectedDays((prev) =>
-      prev.includes(dayKey) ? prev.filter((d) => d !== dayKey) : [...prev, dayKey]
+      prev.includes(dayKey) ? prev.filter((d) => d !== dayKey) : [...prev, dayKey].slice(-weeklyGoal)
     );
   };
 
   const handleCompleteOnboarding = () => {
     setAppMode('member');
     setMemberTab('home');
-    showToast(`Quest locked: ${weeklyGoal} days/wk (${focusGoal})`);
+    showToast(say(`Quest locked: ${weeklyGoal} days/wk (${focusGoal})`, `Goal saved: ${weeklyGoal} days a week`));
   };
 
   const handleAwardPoints = (delta: number) => {
     setPoints((prev) => prev + delta);
+    setXpToday((prev) => prev + delta);
   };
 
   const handleToggleExercise = (id: string) => {
@@ -229,7 +268,7 @@ export default function App() {
     if (questXpClaimed) return;
     setQuestXpClaimed(true);
     handleAwardPoints(40);
-    showToast('Push day complete! +40 XP added');
+    showToast(say('Push day complete! +40 PTS added', 'Workout done. +40 points'));
   };
 
   const handleSimulateDeskScan = (code: string) => {
@@ -262,8 +301,7 @@ export default function App() {
           : m
       )
     );
-    setXpToday((v) => v + 50);
-    showToast('Clocked in at Iron Den! +50 XP');
+    showToast(say('Clocked in at Iron Den! +50 PTS', 'Checked in at Iron Den. +50 points'));
   };
 
   const handleRefreshCrowd = () => {
@@ -272,7 +310,7 @@ export default function App() {
       const jitter = Math.random() > 0.5 ? 1 : -1;
       return Math.max(10, Math.min(capacity, prev + jitter));
     });
-    showToast('Live floor count refreshed');
+    showToast('Live headcount refreshed');
   };
 
   const handleContributeChallenge = (challengeId: string, amount: number) => {
@@ -282,11 +320,11 @@ export default function App() {
       )
     );
     handleAwardPoints(10);
-    showToast(`+${amount} logged! +10 XP toward challenge`);
+    showToast(say(`+${amount} logged! +10 PTS toward challenge`, `+${amount} logged. You got 10 points`));
   };
 
   const handleClaimReward = (id: string) => {
-    setRewards((prev) => prev.map((r) => (r.id === id ? { ...r, claimed: true } : r)));
+    setRewardTiers((prev) => prev.map((r) => (r.id === id ? { ...r, claimed: true } : r)));
     showToast('Merch reward claimed at Iron Den desk!');
   };
 
@@ -296,7 +334,7 @@ export default function App() {
     );
     const target = dropOffAlerts.find((d) => d.id === id);
     if (target) {
-      showToast(`Nudge sent to ${target.name} ("Your streak misses you!")`);
+      showToast(say(`Nudge sent to ${target.name} ("Your streak misses you!")`, `Message sent to ${target.name}`));
     }
   };
 
@@ -320,7 +358,7 @@ export default function App() {
       },
       ...prev,
     ]);
-    showToast(`Challenge "${title}" is now live in Member App`);
+    showToast(`Challenge "${title}" is now live in ${say('Member App', 'the member app')}`);
   };
 
   const handleToggleChallenge = (id: string) => {
@@ -340,7 +378,7 @@ export default function App() {
       },
       ...prev,
     ]);
-    showToast('Broadcast pushed to Member App');
+    showToast(say('Broadcast pushed to Member App', 'Message sent to the member app'));
   };
 
   return (
@@ -361,12 +399,12 @@ export default function App() {
           <button
             type="button"
             onClick={() => go('/')}
-            className="font-hud text-sm sm:text-base text-t-primary neon whitespace-nowrap shrink-0 cursor-pointer"
+            className={`font-hud ${say('text-sm sm:text-[1rem]', 'text-lg')} text-t-primary neon whitespace-nowrap shrink-0 cursor-pointer`}
           >
-            GYMLOOP
+            {say('GYMLOOP', 'GymLoop')}
           </button>
 
-          <nav className="hidden md:flex items-center gap-1 text-sm font-medium text-ink-3">
+          <nav className="hidden lg:flex items-center gap-1 text-sm font-medium text-ink-3">
             {(appMode === 'member'
               ? [
                   { to: '/app/home', label: 'Home', on: memberTab === 'home' },
@@ -374,7 +412,7 @@ export default function App() {
                   { to: '/app/crowd', label: 'Crowd', on: memberTab === 'crowd' },
                   { to: '/app/checkin', label: 'Check-in', on: memberTab === 'checkin' },
                   { to: '/app/board', label: 'Leaderboard', on: memberTab === 'board' },
-                  { to: '/app/loot', label: 'Loot', on: memberTab === 'loot' || memberTab === 'profile' },
+                  { to: '/app/loot', label: say('Loot', 'Rewards'), on: memberTab === 'loot' || memberTab === 'profile' },
                   { to: '/calculators', label: 'Calculators', on: false },
                 ]
               : [
@@ -406,25 +444,12 @@ export default function App() {
                 setSoundOn((v) => !v);
                 blip(880, 0.08);
               }}
-              aria-label={soundOn ? 'Mute sounds' : 'Turn on arcade sounds'}
+              aria-label={soundOn ? 'Mute sounds' : say('Turn on arcade sounds', 'Turn on sounds')}
               className={`w-9 h-9 rounded-lg border flex items-center justify-center cursor-pointer ${soundOn ? 'bg-primary text-onbright border-primary' : 'bg-surface text-ink-3 border-line/20'}`}
             >
               {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             </button>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to day mode' : 'Switch to night mode'}
-              className="relative w-16 h-9 rounded-full bg-surface border border-line/20 cursor-pointer overflow-hidden"
-            >
-              <motion.span
-                className="absolute top-1 w-7 h-7 rounded-full bg-primary text-onbright flex items-center justify-center"
-                animate={{ left: theme === 'dark' ? 4 : 32, rotate: theme === 'dark' ? 0 : 180 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 26 }}
-              >
-                {theme === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-              </motion.span>
-            </button>
+            <ThemePicker theme={theme} onChange={setTheme} />
             <button
               type="button"
               onClick={() => go(appMode === 'owner' ? '/app/home' : '/boss')}
@@ -432,13 +457,13 @@ export default function App() {
                 appMode === 'owner' ? 'bg-accent hover:bg-accent-hi text-white' : 'bg-surface hover:bg-raised border border-coin/60 text-t-coin'
               }`}
             >
-              {appMode === 'owner' ? 'Member App' : 'Boss Mode'}
+              {appMode === 'owner' ? say('Member App', 'Member app') : say('Boss Mode', 'Owner dashboard')}
             </button>
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
               aria-label="Menu"
-              className="md:hidden w-10 h-10 rounded-xl bg-surface border border-line/15 flex items-center justify-center text-ink cursor-pointer"
+              className="lg:hidden w-10 h-10 rounded-xl bg-surface border border-line/15 flex items-center justify-center text-ink cursor-pointer"
             >
               {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -449,21 +474,27 @@ export default function App() {
         <div className="hud-strip absolute left-0 right-0 top-16 h-7 bg-base/90 backdrop-blur border-b border-line/10 text-ink-3">
           <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3 whitespace-nowrap overflow-hidden">
             <span>
-              <span className="text-t-accent blink">1UP</span> <span className="text-ink">{String(points).padStart(6, '0')}</span>
+              <span className="text-t-accent blink">{say('1UP', 'Points')}</span> <span className="text-ink">{say(String(points).padStart(6, '0'), String(points))}</span>
             </span>
             <span className="hidden sm:inline">
-              HI-SCORE <span className="text-t-coin">{String(Math.max(612, points)).padStart(6, '0')}</span>
+              {say('HI-SCORE', 'Top this week')} <span className="text-t-coin">{say(String(topScore).padStart(6, '0'), String(topScore))}</span>
             </span>
             <span>
-              STREAK <span className="text-t-primary">{streakWeeks}W</span>
+              {say('STREAK', 'Streak')} <span className="text-t-primary">{streakWeeks}{say('W', ' weeks')}</span>
             </span>
             <span className="flex items-center gap-1">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <span key={i} className={`pixel-heart ${i < freezesEarned(streakWeeks) + 1 ? '' : 'opacity-25'}`} />
+              {Array.from({ length: weeklyGoal }).map((_, i) => (
+                <span key={i} className={`pixel-heart ${i < weekDone ? '' : 'opacity-25'}`} />
               ))}
             </span>
             <span className="hidden md:inline">
-              {appMode === 'onboarding' ? <span className="blink text-t-primary">INSERT COIN</span> : appMode === 'owner' ? 'BOSS MODE' : 'PLAYER 1'}
+              {appMode === 'onboarding' ? (
+                <span className="blink text-t-primary">{say('INSERT COIN', 'Welcome')}</span>
+              ) : appMode === 'owner' ? (
+                say('BOSS MODE', 'Owner view')
+              ) : (
+                say('PLAYER 1', 'Member view')
+              )}
             </span>
           </div>
         </div>
@@ -473,15 +504,15 @@ export default function App() {
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="md:hidden absolute top-[92px] left-0 right-0 z-10 bg-void/95 backdrop-blur-xl border-b border-line/10 px-4 py-3 flex flex-col gap-1"
+              className={`lg:hidden absolute top-[92px] left-0 right-0 z-10 ${say('bg-void/95', 'bg-void')} backdrop-blur-xl border-b border-line/10 px-4 py-3 flex flex-col gap-1`}
             >
               {[
                 ['/', 'Home'],
                 ['/members', 'For Members'],
                 ['/owners', 'For Gym Owners'],
                 ['/calculators', 'Calculators'],
-                ['/app/home', 'Member App'],
-                ['/boss', 'Boss Mode'],
+                ['/app/home', say('Member App', 'Member app')],
+                ['/boss', say('Boss Mode', 'Owner dashboard')],
               ].map(([to, label], i) => (
                 <motion.button
                   key={to}
@@ -506,7 +537,7 @@ export default function App() {
       {/* Main Content Area */}
       <div
         className={`flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 mt-7 ${
-          appMode === 'member' ? 'pt-6 pb-24 md:pb-10' : ['home', 'members', 'owners'].includes(page) ? 'pb-6' : 'py-6'
+          appMode === 'member' ? 'pt-6 pb-24 lg:pb-10' : ['home', 'members', 'owners'].includes(page) ? 'pb-6' : 'py-6'
         }`}
       >
         <motion.div
@@ -524,7 +555,7 @@ export default function App() {
             step={onboardingStep}
             setStep={setOnboardingStep}
             weeklyGoal={weeklyGoal}
-            setWeeklyGoal={setWeeklyGoal}
+            setWeeklyGoal={handleSetGoal}
             selectedDays={selectedDays}
             onToggleDay={handleToggleDay}
             focusGoal={focusGoal}
@@ -536,9 +567,9 @@ export default function App() {
         {!['home', 'members', 'owners', 'calculators', 'join', 'app', 'boss'].includes(page) && (
           <div className="py-32 text-center">
             <p className="font-display text-6xl text-t-primary mb-4">404</p>
-            <p className="text-ink-3 mb-6">This level doesn&apos;t exist.</p>
+            <p className="text-ink-3 mb-6">{say("This level doesn't exist.", "This page doesn't exist.")}</p>
             <button type="button" onClick={() => go('/')} className="px-6 py-3 rounded-xl bg-primary text-onbright font-bold cursor-pointer">
-              Back to start
+              {say('Back to start', 'Go to the home page')}
             </button>
           </div>
         )}
@@ -547,15 +578,16 @@ export default function App() {
           <>
             {memberTab === 'home' && (
               <div className="mb-6">
-                <MascotNudge name="Parth" streakWeeks={streakWeeks} thisWeek={thisWeekCount} goal={weeklyGoal} />
+                <MascotNudge name="Parth" streakWeeks={streakWeeks} thisWeek={weekDone} goal={weeklyGoal} tshirtWeeks={tshirtWeeks} />
               </div>
             )}
             {memberTab === 'home' && (
               <MemberHome
                 memberName="Parth"
                 streakWeeks={streakWeeks}
-                thisWeekCount={thisWeekCount}
+                thisWeekCount={weekDone}
                 weeklyGoal={weeklyGoal}
+                tshirtWeeks={tshirtWeeks}
                 peopleInside={peopleInside}
                 capacity={capacity}
                 points={points}
@@ -568,23 +600,27 @@ export default function App() {
             )}
             {memberTab === 'home' && (
               <section className="mt-8">
-                <p className="font-pixel text-[11px] text-t-primary tracking-widest mb-4">▶ STAY CONSISTENT</p>
+                <p className="font-pixel text-[11px] text-t-primary tracking-widest mb-4">{say('▶ STAY CONSISTENT', 'Stay consistent')}</p>
                 <div className="grid lg:grid-cols-3 gap-5">
                   <div className="space-y-5">
                     <XpGoal xpToday={xpToday} />
-                    <StreakCalendar streakWeeks={streakWeeks} />
+                    <StreakCalendar
+                      streakWeeks={streakWeeks}
+                      weekCount={weekDone}
+                      goal={weeklyGoal}
+                      checkedInToday={checkInHistory.length > 0}
+                    />
                   </div>
                   <DailyQuests
                     onXp={(xp) => {
                       handleAwardPoints(xp);
-                      setXpToday((v) => v + xp);
-                      showToast(`Chest opened! +${xp} XP`);
+                      showToast(say(`Chest opened! +${xp} PTS`, `Bonus added. +${xp} points`));
                     }}
                   />
-                  <LeagueCard myPoints={points} />
+                  <LeagueCard members={syncedLeaderboard} />
                 </div>
                 <div className="mt-5">
-                  <PowerUps streakWeeks={streakWeeks} onUse={showToast} />
+                  <PowerUps streakWeeks={streakWeeks} />
                 </div>
               </section>
             )}
@@ -605,7 +641,6 @@ export default function App() {
                 peopleInside={peopleInside}
                 capacity={capacity}
                 hourlyCrowd={INITIAL_HOURLY_CROWD}
-                zones={INITIAL_GYM_ZONES}
                 lastUpdatedSeconds={lastUpdatedSeconds}
                 onRefreshCrowd={handleRefreshCrowd}
               />
@@ -613,7 +648,7 @@ export default function App() {
 
             {memberTab === 'checkin' && (
               <QrCheckIn
-                thisWeekCount={thisWeekCount}
+                thisWeekCount={weekDone}
                 weeklyGoal={weeklyGoal}
                 history={checkInHistory}
                 onSimulateDeskScan={handleSimulateDeskScan}
@@ -622,7 +657,7 @@ export default function App() {
 
             {memberTab === 'board' && (
               <div className="mb-6 max-w-xl">
-                <LeagueCard myPoints={points} />
+                <LeagueCard members={syncedLeaderboard} />
               </div>
             )}
             {memberTab === 'board' && (
@@ -635,7 +670,7 @@ export default function App() {
 
             {(memberTab === 'loot' || memberTab === 'profile') && (
               <div className="mb-6">
-                <PowerUps streakWeeks={streakWeeks} onUse={showToast} />
+                <PowerUps streakWeeks={streakWeeks} />
               </div>
             )}
             {(memberTab === 'loot' || memberTab === 'profile') && (
@@ -644,9 +679,10 @@ export default function App() {
                 memberName="Parth P."
                 level={14}
                 titleBadge="GRINDER"
+                weeklyGoal={weeklyGoal}
                 streakWeeks={streakWeeks}
                 totalCheckIns={totalCheckIns}
-                bestStreak={Math.max(14, streakWeeks)}
+                bestStreak={streakWeeks}
                 rewards={rewards}
                 onClaimReward={handleClaimReward}
               />
@@ -662,7 +698,7 @@ export default function App() {
             hourlyCrowd={INITIAL_HOURLY_CROWD}
             dropOffAlerts={dropOffAlerts}
             onNudgeMember={handleNudgeMember}
-            memberRoster={memberRoster}
+            memberRoster={syncedRoster}
             challenges={challenges}
             onCreateChallenge={handleCreateChallenge}
             onToggleChallenge={handleToggleChallenge}
@@ -678,7 +714,7 @@ export default function App() {
       {appMode === 'member' && (
         <nav
           aria-label="Member navigation"
-          className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-base/95 backdrop-blur-md border-t border-line/10 grid grid-cols-5 items-center px-1"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-base/95 backdrop-blur-md border-t border-line/10 grid grid-cols-5 items-center px-1"
         >
           {MOBILE_BOTTOM_TABS.map((tab) => {
             const active =
@@ -696,10 +732,10 @@ export default function App() {
                 }`}
               >
                 {active && (
-                  <motion.span layoutId="tab-glow" className="absolute top-1 w-10 h-1 rounded-full bg-primary" transition={{ type: 'spring', stiffness: 400, damping: 30 }} />
+                  <motion.span layoutId="tab-glow" className="absolute -top-1.5 w-10 h-1 rounded-full bg-primary" transition={{ type: 'spring', stiffness: 400, damping: 30 }} />
                 )}
                 <motion.span animate={{ y: active ? -2 : 0, scale: active ? 1.12 : 1 }}>{tab.icon}</motion.span>
-                <span className="text-[10px] font-semibold tracking-tight">{tab.label}</span>
+                <span className="text-[10px] font-semibold tracking-tight">{tab.id === 'loot' ? say(tab.label, 'Rewards') : tab.label}</span>
               </button>
             );
           })}
@@ -715,7 +751,7 @@ export default function App() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 380, damping: 26 }}
-            className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 px-4 py-3 rounded-2xl bg-surface border border-primary text-xs font-bold text-t-primary shadow-xl"
+            className="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 px-4 py-3 rounded-2xl bg-surface border border-primary text-xs font-bold text-t-primary shadow-xl"
           >
             {toastMsg}
           </motion.div>

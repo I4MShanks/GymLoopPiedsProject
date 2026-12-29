@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Play, ShieldCheck, Sparkles, Target } from 'lucide-react';
 import { FocusGoal, OnboardingStep } from '../types/gymloop';
+import { useSay } from '../lib/theme';
 
 interface MemberOnboardingProps {
   step: OnboardingStep;
@@ -44,6 +45,7 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
   onComplete,
   onOpenOwnerMode,
 }) => {
+  const say = useSay();
   if (step === 'splash') {
     return (
       <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-10">
@@ -133,8 +135,8 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
                 Turn showing up into loot you cannot buy.
               </h2>
               <p className="text-sm text-ink-3 leading-relaxed mb-6">
-                Auto-detected via desk QR at Iron Den. Track live floor crowd before you walk over,
-                hit your weekly check-in streak, and unlock limited streetwear drops.
+                Show your QR at the Iron Den desk. Check the live crowd before you walk over,
+                hit your weekly check-in streak, and earn merch with your gym’s name on it.
               </p>
 
               <div className="space-y-3 mb-6">
@@ -143,7 +145,7 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
                     <span className="text-xl">🔑</span>
                     <div>
                       <p className="text-sm font-semibold text-ink">5-Week Streak</p>
-                      <p className="text-xs text-ink-4">Anodized Metal Keychain</p>
+                      <p className="text-xs text-ink-4">Iron Den × GymLoop</p>
                     </div>
                   </div>
                   <span className="font-pixel text-[10px] text-t-primary">STAGE 1</span>
@@ -154,7 +156,7 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
                     <span className="text-xl">👕</span>
                     <div>
                       <p className="text-sm font-semibold text-ink">20-Week Streak</p>
-                      <p className="text-xs text-ink-4">Heavyweight Loop Tee</p>
+                      <p className="text-xs text-ink-4">T-shirt · Iron Den × GymLoop</p>
                     </div>
                   </div>
                   <span className="font-pixel text-[10px] text-t-accent">STAGE 2</span>
@@ -165,7 +167,7 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
                     <span className="text-xl">🧥</span>
                     <div>
                       <p className="text-sm font-semibold text-ink">35-Week Streak</p>
-                      <p className="text-xs text-ink-4">Embroidered Season Hoodie</p>
+                      <p className="text-xs text-ink-4">Season hoodie · Iron Den × GymLoop</p>
                     </div>
                   </div>
                   <span className="font-pixel text-[10px] text-t-accent">STAGE 3</span>
@@ -193,7 +195,7 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
       <div className="w-full max-w-2xl rounded-3xl bg-surface border border-line/12 p-6 sm:p-8 sticker-card">
         <div className="flex items-center justify-between mb-3">
           <span className="font-pixel text-[11px] text-t-primary tracking-widest">
-            STEP 2 / 3
+            Step 2 / 4
           </span>
           <button
             type="button"
@@ -205,7 +207,7 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
         </div>
 
         <h1 className="font-display text-3xl sm:text-4xl text-ink mb-2 flex items-center gap-2.5 text-balance">
-          <span>Set your weekly quest</span>
+          <span>{say('Set your weekly quest', 'Set your weekly goal')}</span>
           <Target className="w-7 h-7 text-t-accent shrink-0" />
         </h1>
         <p className="text-sm text-ink-3 mb-6">
@@ -225,10 +227,10 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
           >
             <div className="font-display text-4xl sm:text-5xl text-ink tabular-nums mb-1">3</div>
             <div className="font-pixel text-[10px] text-ink-3 tracking-wider mb-3">
-              DAYS / WK
+              {say('Days / wk', 'days a week')}
             </div>
             <div className="text-xs font-medium text-ink-3">
-              Tee at <span className="text-ink font-bold tabular-nums">25 wks</span>
+              T-shirt at <span className="text-ink font-bold tabular-nums whitespace-nowrap">25 {say('wks', 'weeks')}</span>
             </div>
           </button>
 
@@ -245,15 +247,15 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
               <div className="font-display text-4xl sm:text-5xl text-t-primary tabular-nums mb-1">
                 4
               </div>
-              <span className="font-pixel text-[9px] text-t-coin bg-coin/15 px-2 py-1 rounded">
-                FAST PACE
+              <span className={`font-pixel text-[9px] text-t-coin px-2 py-1 rounded ${say('bg-coin/15', 'bg-surface')}`}>
+                {say('Fast pace', 'Faster')}
               </span>
             </div>
             <div className="font-pixel text-[10px] text-ink-2 tracking-wider mb-3">
-              DAYS / WK
+              {say('Days / wk', 'days a week')}
             </div>
             <div className="text-xs font-semibold text-t-coin">
-              Tee at 20 wks 🔥
+              T-shirt at <span className="whitespace-nowrap">20 {say('wks', 'weeks')} 🔥</span>
             </div>
           </button>
         </div>
@@ -262,7 +264,7 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
         <div className="mb-6">
           <div className="flex items-center justify-between mb-3">
             <span className="font-pixel text-[10px] text-ink-3 tracking-wider">
-              PICK YOUR DAYS
+              Pick your days
             </span>
             <span className="text-xs text-ink-4 tabular-nums">
               {selectedDays.length} of {weeklyGoal} days selected
@@ -279,7 +281,7 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
                   aria-label={`Toggle ${day.key}`}
                   className={`min-h-[44px] rounded-full font-display text-sm flex items-center justify-center transition-all cursor-pointer ${
                     active
-                      ? 'bg-primary text-onbright shadow-[0_0_16px_rgba(255,214,0,0.35)]'
+                      ? 'bg-primary text-onbright shadow-[0_0_16px_color-mix(in_oklab,var(--c-primary)_35%,transparent)]'
                       : 'bg-base text-ink-4 border border-line/12 hover:border-line/30'
                   }`}
                 >
@@ -293,7 +295,7 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
         {/* Main Focus */}
         <div className="mb-6">
           <span className="block font-pixel text-[10px] text-ink-3 tracking-wider mb-3">
-            MAIN FOCUS
+            Main focus
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {FOCUS_OPTIONS.map((opt) => {
@@ -321,8 +323,8 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
         <div className="rounded-2xl bg-coin/8 border border-coin/40 p-4 mb-6 flex items-start gap-3">
           <Sparkles className="w-5 h-5 text-t-coin shrink-0 mt-0.5" />
           <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
-            <strong className="text-t-coin">Founding Member</strong> — join in the first 30 days
-            for a badge that&apos;ll never drop again.
+            <strong className="text-t-coin">{say('Founding Member', 'Founding member')}</strong>
+            {say(" — join in the first 30 days for a badge that'll never drop again.", ': join in the first 30 days and get a badge nobody can get later.')}
           </p>
         </div>
 
@@ -330,10 +332,10 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
         <button
           type="button"
           onClick={onComplete}
-          className="w-full min-h-[52px] px-6 py-4 rounded-2xl bg-primary hover:bg-primary-hi text-onbright font-display text-base tracking-wide flex items-center justify-center gap-2 sticker-green transition-all cursor-pointer"
+          className="w-full min-h-[52px] px-6 py-4 rounded-2xl bg-primary hover:bg-primary-hi text-onbright font-display text-[1rem] tracking-wide flex items-center justify-center gap-2 sticker-green transition-all cursor-pointer"
         >
           <ShieldCheck className="w-5 h-5" />
-          <span>LOCK IT IN →</span>
+          <span>{say('LOCK IT IN →', 'Save my goal →')}</span>
         </button>
       </div>
     </div>

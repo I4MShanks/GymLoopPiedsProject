@@ -6,26 +6,30 @@
     <title>GymLoop — See the crowd. Show up more. Earn it.</title>
     <meta
       name="description"
-      content="A Gen-Z, arcade-meets-streetwear gym streak, live crowd monitor, rotating QR check-in, merch reward track, and gym owner retention dashboard."
+      content="See how busy your gym is, keep a weekly streak and earn merch you can't buy. One app for members, one dashboard for gym owners."
     />
     <meta property="og:title" content="GymLoop — See the crowd. Show up more. Earn it." />
     <meta
       property="og:description"
-      content="Set your weekly workout quest, check live gym capacity, scan rotating QR check-ins, and unlock exclusive merch you can't buy."
+      content="See how busy your gym is, keep a weekly streak and earn merch you can't buy."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Press+Start+2P&family=Orbitron:wght@600;800;900&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Press+Start+2P&family=Orbitron:wght@600;800;900&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap"
       rel="stylesheet"
     />
     <meta name="theme-color" content="#000000" />
     <script>
       try {
-        var t = localStorage.getItem('gymloop-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-        document.documentElement.className = t;
+        // Keep in step with THEMES in src/lib/theme.ts
+        var looks = { dark: 'dark', light: 'light', clean: 'light plain', 'clean-dark': 'dark plain', ocean: 'dark plain', sunset: 'light plain' };
+        var t = localStorage.getItem('gymloop-theme');
+        if (!looks[t]) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.className = looks[t];
+        document.documentElement.dataset.theme = t;
       } catch (e) {}
     </script>
   </head>

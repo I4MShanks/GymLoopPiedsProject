@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Crown, Plus, Swords } from 'lucide-react';
 import { GymChallenge, LeaderboardMember, LeaderboardScope } from '../types/gymloop';
+import { useSay } from '../lib/theme';
+import { untilReset } from '../lib/week';
 
 interface LeaderboardViewProps {
   members: LeaderboardMember[];
@@ -13,6 +15,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
   challenges,
   onContributeChallenge,
 }) => {
+  const say = useSay();
   const [scope, setScope] = useState<LeaderboardScope>('This week');
 
   const filtered = members
@@ -37,7 +40,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="font-pixel text-[10px] text-t-sky tracking-wider block mb-2">
-            RESETS IN 2D 14H
+            {say('RESETS IN', 'Resets in')} {untilReset()}
           </span>
           <h1 className="font-display text-3xl sm:text-4xl text-ink tracking-tight">
             Iron Den leaderboard 🏆
@@ -67,7 +70,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Podium & Ranked List */}
-        <div className="lg:col-span-7 rounded-3xl bg-surface border border-line/12 p-6 sm:p-7 sticker-card">
+        <div className="card-board lg:col-span-7 rounded-3xl bg-surface border border-line/12 p-6 sm:p-7 sticker-card">
           {/* Podium */}
           <div className="grid grid-cols-3 gap-3 items-end pt-4 pb-6 mb-5 border-b border-line/10">
             {/* #2 */}
@@ -78,9 +81,9 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                   {second.name}
                 </span>
                 <div className="w-full h-24 rounded-t-2xl bg-grape flex flex-col items-center justify-center p-2">
-                  <span className="font-display text-2xl text-ink tabular-nums">2</span>
-                  <span className="font-mono text-[11px] text-ink-2 tabular-nums">
-                    {getScore(second)} pts
+                  <span className="font-display text-2xl text-white tabular-nums">2</span>
+                  <span className="font-mono text-[11px] text-white tabular-nums">
+                    {getScore(second)} {say('pts', 'points')}
                   </span>
                 </div>
               </div>
@@ -96,10 +99,10 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                 <span className="text-xs font-bold text-t-coin mb-2 truncate max-w-full">
                   {first.name}
                 </span>
-                <div className="w-full h-32 rounded-t-2xl bg-coin text-onbright flex flex-col items-center justify-center p-2 shadow-[0_0_24px_rgba(255,184,82,0.3)]">
+                <div className="w-full h-32 rounded-t-2xl bg-coin text-onbright flex flex-col items-center justify-center p-2 shadow-[0_0_24px_color-mix(in_oklab,var(--c-coin)_30%,transparent)]">
                   <span className="font-display text-3xl tabular-nums">1</span>
                   <span className="font-mono text-xs font-bold tabular-nums">
-                    {getScore(first)} pts
+                    {getScore(first)} {say('pts', 'points')}
                   </span>
                 </div>
               </div>
@@ -115,9 +118,9 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                   {third.name}
                 </span>
                 <div className="w-full h-20 rounded-t-2xl bg-accent flex flex-col items-center justify-center p-2">
-                  <span className="font-display text-2xl text-ink tabular-nums">3</span>
-                  <span className="font-mono text-[11px] text-ink/90 tabular-nums">
-                    {getScore(third)} pts
+                  <span className="font-display text-2xl text-white tabular-nums">3</span>
+                  <span className="font-mono text-[11px] text-white tabular-nums">
+                    {getScore(third)} {say('pts', 'points')}
                   </span>
                 </div>
               </div>
@@ -135,7 +138,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                   key={member.id}
                   className={`min-h-[54px] px-4 py-3 rounded-2xl flex items-center justify-between gap-3 border ${
                     member.isYou
-                      ? 'bg-primary/12 border-primary shadow-[0_0_18px_rgba(255,214,0,0.16)]'
+                      ? 'bg-primary/12 border-primary shadow-[0_0_18px_color-mix(in_oklab,var(--c-primary)_16%,transparent)]'
                       : 'bg-base border-line/8'
                   }`}
                 >
@@ -152,12 +155,12 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                       {member.name}
                     </span>
                     <span className="text-[11px] text-ink-4 hidden sm:inline tabular-nums">
-                      · {member.streakWeeks}w streak
+                      · {member.streakWeeks}{say('w', '-week')} streak
                     </span>
                   </div>
 
                   <span
-                    className={`font-display text-base tabular-nums ${
+                    className={`font-display text-[1rem] tabular-nums ${
                       member.isYou ? 'text-t-primary' : 'text-ink'
                     }`}
                   >
@@ -174,7 +177,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
           <div className="rounded-3xl bg-surface border border-line/12 p-6">
             <div className="flex items-center gap-2 mb-4">
               <Swords className="w-5 h-5 text-t-accent" />
-              <h2 className="font-display text-lg text-ink">Gym Challenges</h2>
+              <h2 className="font-display text-lg text-ink">{say('Gym Challenges', 'Gym challenges')}</h2>
             </div>
 
             <div className="space-y-4">
@@ -192,7 +195,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                         <div>
                           <p className="text-sm font-bold text-ink">{challenge.title}</p>
                           <p className="text-xs text-ink-4 mt-0.5">
-                            {challenge.windowLabel} · +{challenge.xpBonus} XP reward
+                            {challenge.windowLabel} · +{challenge.xpBonus} {say('PTS reward', 'points')}
                           </p>
                         </div>
                         <span className="font-mono text-xs font-bold text-t-accent tabular-nums">
@@ -214,7 +217,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                       >
                         <Plus className="w-4 h-4" />
                         <span>
-                          Log +{stepAmount} {challenge.unit}
+                          {say('Log +', 'Add ')}{stepAmount} {challenge.unit}
                         </span>
                       </button>
                     </div>
@@ -223,7 +226,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
             </div>
 
             <p className="text-xs text-ink-4 mt-4 leading-relaxed">
-              Top 3 on the monthly leaderboard unlock the exclusive <strong className="text-t-sky">Limited Cap 🧢</strong>.
+              Top 3 on the monthly leaderboard {say('unlock the exclusive', 'earn the')} <strong className="text-t-sky">Limited cap 🧢</strong>.
             </p>
           </div>
         </div>

@@ -1,13 +1,15 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, Calculator, Dumbbell, Flame, Gift, Play, QrCode, Store, Users } from 'lucide-react';
+import { ArrowRight, Calculator, Dumbbell, Flame, Gift, Play, QrCode, Smartphone, Store, Users } from 'lucide-react';
 import { AnimatedNumber, Blobs, LiveBars, LiveTicker, Reveal, Ring, TiltCard, useLiveValue } from './fx';
-import { FAQ, SeasonCountdown } from './arcade';
+import { FAQ, SeasonTrack } from './arcade';
+import { useSay } from '../../lib/theme';
 
-const TITLE = ['G', 'Y', 'M', ' ', 'L', 'O', 'O', 'P'];
+
 
 export const HomeLanding: React.FC<{ go: (p: string) => void }> = ({ go }) => {
-  const inside = useLiveValue(23, 14, 48);
+  const say = useSay();
+  const inside = useLiveValue(23, 21, 25);
   const pct = Math.round((inside / 75) * 100);
 
   return (
@@ -25,12 +27,12 @@ export const HomeLanding: React.FC<{ go: (p: string) => void }> = ({ go }) => {
             >
               <span className="live-dot" />
               <span className="font-pixel text-[11px] tracking-wider text-ink-3">
-                LIVE AT IRON DEN · <AnimatedNumber value={inside} /> INSIDE
+                Live at Iron Den · <AnimatedNumber value={inside} /> inside
               </span>
             </motion.div>
 
             <h1 className="glitch font-display text-[clamp(2rem,10.5vw,6.5rem)] lg:text-[clamp(3rem,6.2vw,6.5rem)] whitespace-nowrap leading-none tracking-tight text-t-primary neon mb-6">
-              {TITLE.map((ch, i) => (
+              {[...say('GYM LOOP', 'GymLoop')].map((ch, i) => (
                 <motion.span
                   key={i}
                   className="inline-block"
@@ -50,7 +52,7 @@ export const HomeLanding: React.FC<{ go: (p: string) => void }> = ({ go }) => {
               transition={{ delay: 0.7 }}
               className="font-pixel text-xs sm:text-sm tracking-widest text-ink-2 mb-9"
             >
-              SEE THE CROWD. SHOW UP MORE. EARN IT.
+              See the crowd. Show up more. Earn it.
             </motion.p>
 
             <motion.div
@@ -64,7 +66,7 @@ export const HomeLanding: React.FC<{ go: (p: string) => void }> = ({ go }) => {
                 onClick={() => go('/join')}
                 className="shimmer min-h-[54px] px-8 rounded-2xl bg-primary hover:bg-primary-hi text-onbright font-display text-lg flex items-center justify-center gap-3 sticker-green cursor-pointer"
               >
-                <Play className="w-5 h-5 fill-current" /> <span className="font-hud text-sm">PRESS START</span>
+                <Play className="w-5 h-5 fill-current" /> <span className={say('font-hud text-sm', '')}>{say('PRESS START', 'Get started')}</span>
               </button>
               <button
                 type="button"
@@ -85,9 +87,9 @@ export const HomeLanding: React.FC<{ go: (p: string) => void }> = ({ go }) => {
           >
             <TiltCard className="rounded-3xl bg-surface/90 border border-line/15 p-6 sm:p-7 sticker-card backdrop-blur">
               <div className="flex items-center justify-between mb-5">
-                <span className="font-pixel text-[11px] text-t-accent tracking-wider">IRON DEN · PILANI</span>
+                <span className="font-pixel text-[11px] text-t-accent tracking-wider">Iron Den · Pilani</span>
                 <span className="flex items-center gap-2 font-pixel text-[10px] text-t-primary">
-                  <span className="live-dot" /> LIVE
+                  <span className="live-dot" /> Live
                 </span>
               </div>
               <div className="flex items-center gap-6 mb-6">
@@ -99,12 +101,12 @@ export const HomeLanding: React.FC<{ go: (p: string) => void }> = ({ go }) => {
                       <div className="font-display text-3xl text-ink">
                         <AnimatedNumber value={pct} suffix="%" />
                       </div>
-                      <div className="font-pixel text-[9px] text-ink-4">FULL</div>
+                      <div className="font-pixel text-[9px] text-ink-4">{say('FULL', 'full')}</div>
                     </div>
                   }
                 />
                 <div>
-                  <div className="font-display text-2xl text-t-primary">{pct < 40 ? 'CHILL 😌' : pct < 70 ? 'BUSY 😤' : 'PACKED 🔥'}</div>
+                  <div className="font-display text-2xl text-t-primary">{say('CHILL', 'Quiet')} 😌</div>
                   <div className="text-sm text-ink-3 mt-1">
                     <AnimatedNumber value={inside} /> people inside
                   </div>
@@ -130,31 +132,31 @@ export const HomeLanding: React.FC<{ go: (p: string) => void }> = ({ go }) => {
       {/* PICK YOUR PATH */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-20">
         <Reveal>
-          <p className="font-pixel text-xs text-t-primary tracking-widest mb-3 text-center">▶ CHOOSE YOUR PLAYER</p>
-          <h2 className="font-display text-4xl sm:text-5xl text-center text-ink mb-12">Who&apos;s playing today?</h2>
+          <p className="font-pixel text-xs text-t-primary tracking-widest mb-3 text-center">{say('▶ CHOOSE YOUR PLAYER', 'Start here')}</p>
+          <h2 className="font-display text-4xl sm:text-5xl text-center text-ink mb-12">{say("Who's playing today?", 'Member or gym owner?')}</h2>
         </Reveal>
         <div className="grid md:grid-cols-3 gap-6">
           {[
             {
               icon: <Dumbbell className="w-7 h-7" />,
-              tag: 'P1 · MEMBERS',
-              title: 'I lift there',
-              text: 'Weekly quests, live crowd, streaks and merch you can’t buy.',
+              tag: say('P1 · Members', 'Members'),
+              title: say('I lift there', 'I go to a gym'),
+              text: say('Weekly quests, live crowd, streaks and merch you can’t buy.', 'Live crowd, weekly streaks and merch you can’t buy.'),
               to: '/members',
               color: 'bg-primary text-onbright',
             },
             {
               icon: <Store className="w-7 h-7" />,
-              tag: 'P2 · GYM OWNERS',
-              title: 'I run the place',
-              text: 'Busiest hours, drop-off alerts, challenges and broadcasts.',
+              tag: say('P2 · Gym owners', 'Gym owners'),
+              title: say('I run the place', 'I run a gym'),
+              text: say('Busiest hours, drop-off alerts, challenges and broadcasts.', 'Busiest hours, drop-off alerts, challenges and messages.'),
               to: '/owners',
               color: 'bg-accent text-white',
             },
             {
               icon: <Calculator className="w-7 h-7" />,
-              tag: 'TOOLS',
-              title: 'Run the numbers',
+              tag: 'Tools',
+              title: say('Run the numbers', 'Fitness calculators'),
               text: 'BMI, BMR, protein, 1RM, heart-rate zones and more.',
               to: '/calculators',
               color: 'bg-coin text-onbright',
@@ -170,7 +172,7 @@ export const HomeLanding: React.FC<{ go: (p: string) => void }> = ({ go }) => {
                 <h3 className="font-display text-2xl text-ink mb-2">{c.title}</h3>
                 <p className="text-sm text-ink-3 leading-relaxed mb-6">{c.text}</p>
                 <span className="inline-flex items-center gap-2 text-sm font-bold text-t-primary">
-                  Enter <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1.5" />
+                  {say('Enter', 'Open')} <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1.5" />
                 </span>
               </TiltCard>
             </Reveal>
@@ -178,16 +180,18 @@ export const HomeLanding: React.FC<{ go: (p: string) => void }> = ({ go }) => {
         </div>
       </section>
 
-      {/* SEASON COUNTDOWN */}
+      {/* PERSONAL SEASON */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
         <Reveal>
           <div className="hud-corners rounded-3xl bg-surface border border-line/12 p-6 sm:p-8 sticker-card flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div>
-              <p className="font-pixel text-[11px] text-t-coin tracking-widest mb-2">SEASON 2027 · Q1</p>
-              <h3 className="font-display text-2xl sm:text-3xl text-ink mb-2">Season ends in</h3>
-              <p className="text-sm text-ink-3 max-w-md">Finish the season on a streak to unlock the Season Hoodie before it&apos;s gone for good.</p>
+              <p className="font-pixel text-[11px] text-t-coin tracking-widest mb-2">Your season · 52 weeks</p>
+              <h3 className="font-display text-2xl sm:text-3xl text-ink mb-2">Starts the day you join</h3>
+              <p className="text-sm text-ink-3 max-w-md">
+                Goal weeks you need for each reward if you train 4 days a week. On a 3-day goal it&apos;s 6, 25 and 44.
+              </p>
             </div>
-            <SeasonCountdown />
+            <SeasonTrack />
           </div>
         </Reveal>
       </section>
@@ -195,18 +199,19 @@ export const HomeLanding: React.FC<{ go: (p: string) => void }> = ({ go }) => {
       {/* HOW IT WORKS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-24">
         <Reveal>
-          <h2 className="font-display text-4xl text-center text-ink mb-12">How to play</h2>
+          <h2 className="font-display text-4xl text-center text-ink mb-12">{say('How to play', 'How it works')}</h2>
         </Reveal>
-        <div className="grid md:grid-cols-3 gap-6 relative">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 relative">
           {[
-            { n: '01', icon: <Flame className="w-6 h-6" />, t: 'Set your quest', d: 'Pick 3 or 4 days a week and your focus.' },
-            { n: '02', icon: <QrCode className="w-6 h-6" />, t: 'Check in', d: 'Scan the rotating desk QR. No couch check-ins.' },
-            { n: '03', icon: <Gift className="w-6 h-6" />, t: 'Earn the loot', d: 'Keychain → Tee → Hoodie. Never for sale.' },
+            { n: '01', icon: <Smartphone className="w-6 h-6" />, t: 'Scan & install', d: 'From the desk poster or a WhatsApp message.' },
+            { n: '02', icon: <Flame className="w-6 h-6" />, t: say('Set your quest', 'Set a goal'), d: say('Pick 3 or 4 days a week and your focus.', 'Pick 3 or 4 workout days a week.') },
+            { n: '03', icon: <QrCode className="w-6 h-6" />, t: 'Check in', d: say('Show your QR at the desk. No couch check-ins.', 'Show your QR at the desk each visit.') },
+            { n: '04', icon: <Gift className="w-6 h-6" />, t: say('Earn the loot', 'Earn merch'), d: 'Keychain → T-shirt → Hoodie. Never for sale.' },
           ].map((s, i) => (
             <Reveal key={s.n} delay={i * 0.12}>
               <div className="lift rounded-3xl bg-surface/70 border border-line/12 p-7 h-full">
                 <div className="flex items-center justify-between mb-5">
-                  <span className="font-display text-5xl text-t-accent/40">{s.n}</span>
+                  <span className={`font-display text-5xl ${say('text-t-accent/40', 'text-t-accent/80')}`}>{s.n}</span>
                   <motion.div
                     className="w-12 h-12 rounded-2xl bg-raised text-t-primary flex items-center justify-center"
                     animate={{ y: [0, -6, 0] }}
@@ -223,7 +228,7 @@ export const HomeLanding: React.FC<{ go: (p: string) => void }> = ({ go }) => {
         </div>
         <div className="max-w-3xl mx-auto mt-20">
           <Reveal>
-            <h2 className="font-display text-4xl text-center text-ink mb-8">Player FAQ</h2>
+            <h2 className="font-display text-4xl text-center text-ink mb-8">{say('Player FAQ', 'Common questions')}</h2>
           </Reveal>
           <FAQ />
         </div>

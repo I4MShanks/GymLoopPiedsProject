@@ -20,15 +20,6 @@ export interface HourlyCrowdPoint {
   count: number;
   isNow?: boolean;
   tier: 'chill' | 'moderate' | 'busy' | 'packed';
-  benchFreePct: number;
-}
-
-export interface GymZone {
-  id: string;
-  name: string;
-  occupied: number;
-  total: number;
-  status: 'Open' | 'Moderate' | 'Busy';
 }
 
 export interface LeaderboardMember {
@@ -48,6 +39,8 @@ export interface RewardTier {
   icon: string;
   requirementLabel: string;
   targetWeeks: number;
+  /** Weeks needed on a 3-day or 4-day weekly goal. */
+  weeksByGoal?: Record<3 | 4, number>;
   unlocked: boolean;
   claimed?: boolean;
   description: string;
