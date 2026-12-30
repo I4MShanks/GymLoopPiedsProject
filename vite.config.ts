@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
  return {
-    base: '/GymLoopPiedsProject/',
+    base: process.env.VERCEL ? '/' : '/GymLoopPiedsProject/',
     plugins: [
       react(),
       tailwindcss(),
