@@ -3,7 +3,7 @@ export type OnboardingStep = 'splash' | 'goal';
 export type MemberTab = 'home' | 'workout' | 'crowd' | 'checkin' | 'board' | 'loot' | 'profile';
 export type OwnerTab = 'overview' | 'members' | 'crowd' | 'challenges' | 'rewards' | 'broadcast' | 'settings';
 export type FocusGoal = 'Build muscle' | 'Fat loss' | 'Strength' | 'Mobility';
-export type LeaderboardScope = 'This week' | 'Month' | 'Friends';
+export type LeaderboardScope = 'This week' | '3 months' | 'Friends';
 
 export interface WorkoutExercise {
   id: string;
@@ -30,7 +30,7 @@ export interface LeaderboardMember {
   streakWeeks: number;
   isYou?: boolean;
   isFriend?: boolean;
-  monthPoints: number;
+  quarterPoints: number;
 }
 
 export interface RewardTier {
@@ -45,7 +45,7 @@ export interface RewardTier {
   claimed?: boolean;
   description: string;
   color: 'green' | 'pink' | 'grape' | 'cyan';
-  isTopMonthly?: boolean;
+  isTopThree?: boolean;
 }
 
 export interface GymChallenge {

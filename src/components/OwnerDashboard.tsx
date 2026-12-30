@@ -568,7 +568,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                   <span className="text-3xl">{rw.icon}</span>
                   <div className="flex-1 min-w-0">
                     <span className="float-right ml-3 mt-1 font-mono text-xs text-t-primary tabular-nums">
-                      {rw.id === 'rw-1' ? '42 claimed' : rw.isTopMonthly ? '3 a month' : 'Sent when earned'}
+                      {rw.id === 'rw-1' ? '42 claimed' : rw.isTopThree ? '3 every 3 months' : 'Sent when earned'}
                     </span>
                     <h3 className="text-[1rem] font-bold text-ink">{rw.name}</h3>
                     <p className="text-xs text-t-sky font-semibold">

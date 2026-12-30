@@ -144,8 +144,8 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
                   <div className="flex items-center gap-3">
                     <span className="text-xl">🔑</span>
                     <div>
-                      <p className="text-sm font-semibold text-ink">5-Week Streak</p>
-                      <p className="text-xs text-ink-4">Iron Den × GymLoop</p>
+                      <p className="text-sm font-semibold text-ink">6-Week Streak</p>
+                      <p className="text-xs text-ink-4">Keychain · Iron Den × GymLoop</p>
                     </div>
                   </div>
                   <span className="font-pixel text-[10px] text-t-primary">STAGE 1</span>
@@ -153,10 +153,10 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
 
                 <div className="flex items-center justify-between p-3.5 rounded-2xl bg-void/80 border border-line/8">
                   <div className="flex items-center gap-3">
-                    <span className="text-xl">👕</span>
+                    <span className="text-xl">🥤</span>
                     <div>
-                      <p className="text-sm font-semibold text-ink">20-Week Streak</p>
-                      <p className="text-xs text-ink-4">T-shirt · Iron Den × GymLoop</p>
+                      <p className="text-sm font-semibold text-ink">16-Week Streak</p>
+                      <p className="text-xs text-ink-4">Protein pack · 2 whey sachets</p>
                     </div>
                   </div>
                   <span className="font-pixel text-[10px] text-t-accent">STAGE 2</span>
@@ -164,13 +164,24 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
 
                 <div className="flex items-center justify-between p-3.5 rounded-2xl bg-void/80 border border-line/8">
                   <div className="flex items-center gap-3">
-                    <span className="text-xl">🧥</span>
+                    <span className="text-xl">👕</span>
                     <div>
-                      <p className="text-sm font-semibold text-ink">35-Week Streak</p>
-                      <p className="text-xs text-ink-4">Season hoodie · Iron Den × GymLoop</p>
+                      <p className="text-sm font-semibold text-ink">30-Week Streak</p>
+                      <p className="text-xs text-ink-4">T-shirt · Iron Den × GymLoop</p>
                     </div>
                   </div>
                   <span className="font-pixel text-[10px] text-t-accent">STAGE 3</span>
+                </div>
+
+                <div className="flex items-center justify-between p-3.5 rounded-2xl bg-void/80 border border-line/8">
+                  <div className="flex items-center gap-3">
+                    <span className="text-xl">🧥</span>
+                    <div>
+                      <p className="text-sm font-semibold text-ink">40-Week Streak</p>
+                      <p className="text-xs text-ink-4">Season hoodie · Iron Den × GymLoop</p>
+                    </div>
+                  </div>
+                  <span className="font-pixel text-[10px] text-t-accent">STAGE 4</span>
                 </div>
               </div>
 
@@ -230,7 +241,7 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
               {say('Days / wk', 'days a week')}
             </div>
             <div className="text-xs font-medium text-ink-3">
-              T-shirt at <span className="text-ink font-bold tabular-nums whitespace-nowrap">25 {say('wks', 'weeks')}</span>
+              Protein pack at <span className="text-ink font-bold tabular-nums whitespace-nowrap">20 {say('wks', 'weeks')}</span>
             </div>
           </button>
 
@@ -255,7 +266,7 @@ export const MemberOnboarding: React.FC<MemberOnboardingProps> = ({
               {say('Days / wk', 'days a week')}
             </div>
             <div className="text-xs font-semibold text-t-coin">
-              T-shirt at <span className="whitespace-nowrap">20 {say('wks', 'weeks')} 🔥</span>
+              Protein pack at <span className="whitespace-nowrap">16 {say('wks', 'weeks')} 🔥</span>
             </div>
           </button>
         </div>

@@ -5,11 +5,13 @@ import { AnimatedNumber, Blobs, LiveBars, Reveal, TiltCard } from './fx';
 import { Achievements, SpinWheel } from './arcade';
 import { PowerUps } from '../gamify';
 import { useSay } from '../../lib/theme';
+import { rewardInText } from '../../lib/rewards';
 
 const LOOT = [
-  { byGoal: { 4: 5, 3: 6 }, emoji: '🔑', name: 'Keychain' },
-  { byGoal: { 4: 20, 3: 25 }, emoji: '👕', name: 'T-shirt' },
-  { byGoal: { 4: 35, 3: 44 }, emoji: '🧥', name: 'Season hoodie' },
+  { byGoal: { 4: 6, 3: 8 }, emoji: '🔑', name: 'Keychain' },
+  { byGoal: { 4: 16, 3: 20 }, emoji: '🥤', name: 'Protein pack' },
+  { byGoal: { 4: 30, 3: 38 }, emoji: '👕', name: 'T-shirt' },
+  { byGoal: { 4: 40, 3: 50 }, emoji: '🧥', name: 'Season hoodie' },
 ];
 
 export const MembersLanding: React.FC<{ go: (p: string) => void }> = ({ go }) => {
@@ -108,7 +110,7 @@ export const MembersLanding: React.FC<{ go: (p: string) => void }> = ({ go }) =>
               <Trophy className="w-6 h-6 text-t-primary" />
               <h3 className="font-display text-2xl text-ink">Gym leaderboard</h3>
             </div>
-            <p className="text-sm text-ink-3 mb-6">Weekly points reset every Monday. Top 3 each month win the limited cap.</p>
+            <p className="text-sm text-ink-3 mb-6">Weekly points reset every Monday. Every 3 months, the top 3 win the limited cap.</p>
             <div className="flex items-end justify-center gap-3 h-32">
               {[
                 { n: 2, h: '70%', c: 'bg-sky text-onbright' },
@@ -186,7 +188,7 @@ export const MembersLanding: React.FC<{ go: (p: string) => void }> = ({ go }) =>
       <section className="max-w-4xl mx-auto px-4 sm:px-6 pb-24">
         <Reveal>
           <div className="rounded-3xl bg-surface border border-line/12 p-7 sm:p-10 sticker-card">
-            <p className="font-pixel text-xs text-t-primary tracking-widest mb-2">{say('Drag to see the loot', 'Drag to see your merch')}</p>
+            <p className="font-pixel text-xs text-t-primary tracking-widest mb-2">{say('Drag to see the loot', 'Drag to see your rewards')}</p>
             <h2 className="font-display text-3xl sm:text-4xl text-ink mb-8">
               Streak: <AnimatedNumber value={weeks} className="text-t-primary" /> weeks
             </h2>
@@ -212,7 +214,7 @@ export const MembersLanding: React.FC<{ go: (p: string) => void }> = ({ go }) =>
               className="w-full h-3 accent-[var(--color-primary)] cursor-grab active:cursor-grabbing mb-10"
               aria-label="Streak weeks"
             />
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {loot.map((l) => {
                 const unlocked = weeks >= l.weeks;
                 return (
@@ -246,10 +248,10 @@ export const MembersLanding: React.FC<{ go: (p: string) => void }> = ({ go }) =>
               >
                 {next ? (
                   <>
-                    <b className="text-t-primary">{next.weeks - weeks} more week{next.weeks - weeks === 1 ? '' : 's'}</b> to {say('unlock', 'earn')} the {next.name}.
+                    <b className="text-t-primary">{next.weeks - weeks} more week{next.weeks - weeks === 1 ? '' : 's'}</b> to {say('unlock', 'earn')} the {rewardInText(next)}.
                   </>
                 ) : (
-                  <>{say('All loot unlocked. Now go', 'You earned it all. Now go')} for the monthly top-3 cap 🧢</>
+                  <>{say('All loot unlocked. Now go', 'You earned it all. Now go')} for the top-3 cap 🧢</>
                 )}
               </motion.p>
             </AnimatePresence>

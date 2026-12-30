@@ -6,9 +6,10 @@ import { AnimatedNumber, Reveal, Ring } from './fx';
 
 /* ---------------- Season track: goal weeks for each reward ---------------- */
 const SEASON = [
-  { v: 5, l: 'Keychain' },
-  { v: 20, l: 'T-shirt' },
-  { v: 35, l: 'Hoodie' },
+  { v: 6, l: 'Keychain' },
+  { v: 16, l: 'Protein' },
+  { v: 30, l: 'T-shirt' },
+  { v: 40, l: 'Hoodie' },
   { v: 52, l: 'End' },
 ];
 
@@ -30,7 +31,7 @@ export const SeasonTrack: React.FC = () => (
           </div>
           <div className="font-pixel text-[9px] text-ink-4 mt-1.5">{s.l}</div>
         </div>
-        {i < 3 && <span className="font-hud text-xl text-t-primary blink -mt-5">›</span>}
+        {i < SEASON.length - 1 && <span className="font-hud text-xl text-t-primary blink -mt-5">›</span>}
       </React.Fragment>
     ))}
   </div>
@@ -51,7 +52,7 @@ export const FAQ: React.FC = () => {
         'Extras for keeping your streak: an alert when your gym is quiet at 15 weeks, and 10% more points at 20 weeks.',
       ),
     ],
-    ['Can I buy the merch?', 'Never. Keychains, T-shirts and hoodies are only earned by showing up.'],
+    ['Can I buy the merch?', 'Never. Keychains, T-shirts and hoodies are only earned by showing up. A 16-week streak also gets you a protein pack.'],
     ['Does it work with any gym?', 'Any independent gym can join. We set it up with posters and a desk standee, and no extra hardware is needed.'],
   ];
   return (
@@ -201,7 +202,7 @@ const BADGES = [
   { e: '🔥', n: 'On Fire', d: 'Hit your weekly goal 10 weeks straight.', got: true },
   { e: '💪', n: 'Comeback Kid', d: 'Earn back a lost streak.', got: false },
   { e: '💯', n: 'Centurion', d: 'Reach 100 total check-ins.', got: false },
-  { e: '👑', n: 'Gym Royalty', d: 'Finish #1 on the monthly board.', got: false },
+  { e: '👑', n: 'Gym Royalty', d: 'Finish #1 on the 3-month board.', got: false },
 ];
 
 export const Achievements: React.FC = () => {

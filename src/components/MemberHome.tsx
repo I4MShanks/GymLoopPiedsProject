@@ -1,6 +1,7 @@
 import React from 'react';
 import { Camera, CheckCircle2, ChevronRight, Flame, Trophy, Users, Zap } from 'lucide-react';
-import { BroadcastAnnouncement, MemberTab, WorkoutExercise } from '../types/gymloop';
+import { BroadcastAnnouncement, MemberTab, RewardTier, WorkoutExercise } from '../types/gymloop';
+import { rewardInText } from '../lib/rewards';
 import { useSay } from '../lib/theme';
 import { todayName } from '../lib/week';
 
@@ -9,7 +10,7 @@ interface MemberHomeProps {
   streakWeeks: number;
   thisWeekCount: number;
   weeklyGoal: number;
-  tshirtWeeks: number;
+  nextReward?: RewardTier;
   peopleInside: number;
   capacity: number;
   points: number;
@@ -25,7 +26,7 @@ export const MemberHome: React.FC<MemberHomeProps> = ({
   streakWeeks,
   thisWeekCount,
   weeklyGoal,
-  tshirtWeeks,
+  nextReward,
   peopleInside,
   capacity,
   points,
@@ -45,7 +46,6 @@ export const MemberHome: React.FC<MemberHomeProps> = ({
         : { label: say('PACKED', 'Packed'), emoji: '🔥', color: 'var(--color-accent)', text: 'var(--color-t-accent)' };
 
   const completedMoves = exercises.filter((e) => e.completed).length;
-  const weeksToTshirt = Math.max(0, tshirtWeeks - streakWeeks);
   const ringRadius = 28;
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset = ringCircumference - (occupancyPct / 100) * ringCircumference;
@@ -113,7 +113,7 @@ export const MemberHome: React.FC<MemberHomeProps> = ({
                     <Flame className={`w-9 h-9 ${say('text-coin fill-coin', 'text-[#FFD23F] fill-[#FFD23F]')}`} />
                   </div>
                   <p className="text-xs sm:text-sm font-medium text-white/95 mt-2">
-                    {streakWeeks} weeks · {weeksToTshirt} to the T-shirt
+                    {streakWeeks} weeks{nextReward ? ` · ${nextReward.targetWeeks - streakWeeks} to the ${rewardInText(nextReward)}` : ''}
                   </p>
                 </div>
 

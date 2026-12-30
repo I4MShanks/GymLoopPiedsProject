@@ -22,7 +22,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
     .filter((m) => (scope === 'Friends' ? m.isFriend || m.isYou : true))
     .slice()
     .sort((a, b) =>
-      scope === 'Month' ? b.monthPoints - a.monthPoints : b.points - a.points
+      scope === '3 months' ? b.quarterPoints - a.quarterPoints : b.points - a.points
     );
 
   const top3 = filtered.slice(0, 3);
@@ -32,7 +32,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
   const second = top3[1];
   const third = top3[2];
 
-  const getScore = (m: LeaderboardMember) => (scope === 'Month' ? m.monthPoints : m.points);
+  const getScore = (m: LeaderboardMember) => (scope === '3 months' ? m.quarterPoints : m.points);
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -48,7 +48,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
         </div>
 
         <div className="inline-flex items-center gap-1 p-1 rounded-2xl bg-surface border border-line/12">
-          {(['This week', 'Month', 'Friends'] as LeaderboardScope[]).map((tab) => {
+          {(['This week', '3 months', 'Friends'] as LeaderboardScope[]).map((tab) => {
             const active = scope === tab;
             return (
               <button
@@ -226,7 +226,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
             </div>
 
             <p className="text-xs text-ink-4 mt-4 leading-relaxed">
-              Top 3 on the monthly leaderboard {say('unlock the exclusive', 'earn the')} <strong className="text-t-sky">Limited cap 🧢</strong>.
+              Every 3 months, the top 3 {say('unlock the exclusive', 'earn the')} <strong className="text-t-sky">Limited cap 🧢</strong>.
             </p>
           </div>
         </div>

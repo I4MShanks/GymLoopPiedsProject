@@ -32,7 +32,7 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
   const say = useSay();
   const [activeTab, setActiveTab] = useState<'loot' | 'profile'>(initialSection);
   const [selectedRewardId, setSelectedRewardId] = useState<string>((rewards[1] ?? rewards[0]).id);
-  const nextRewardId = rewards.find((r) => !r.unlocked && !r.isTopMonthly)?.id;
+  const nextRewardId = rewards.find((r) => !r.unlocked && !r.isTopThree)?.id;
   const [referralCopied, setReferralCopied] = useState(false);
 
   React.useEffect(() => {
@@ -92,13 +92,13 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
           }`}
         >
           <div className="flex items-center justify-between mb-5">
-            <h2 className="font-display text-xl text-ink">{say('Battle-pass merch path', 'Your merch path')}</h2>
-            <span className="text-xs text-ink-4">Can&apos;t be bought. Only earned.</span>
+            <h2 className="font-display text-xl text-ink">{say('Battle-pass reward path', 'Your reward path')}</h2>
+            <span className="text-xs text-ink-4">Earned only by showing up.</span>
           </div>
 
           <div className="relative pl-6 space-y-4 before:content-[''] before:absolute before:left-2 before:top-4 before:bottom-4 before:w-1 before:rounded-full before:bg-gradient-to-b before:from-primary before:via-accent before:to-grape/30">
             {rewards.map((item) => {
-              const progressPct = item.isTopMonthly
+              const progressPct = item.isTopThree
                 ? 0
                 : Math.min(100, Math.round((streakWeeks / item.targetWeeks) * 100));
               const isSelected = selectedRewardId === item.id;
@@ -140,7 +140,7 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
                         <p className="text-xs text-ink-3 tabular-nums">
                           {item.unlocked
                             ? `${item.targetWeeks} weeks`
-                            : item.isTopMonthly
+                            : item.isTopThree
                               ? item.requirementLabel
                               : `${item.targetWeeks} weeks · ${Math.max(
                                   0,
@@ -233,9 +233,9 @@ export const LootAndProfile: React.FC<LootAndProfileProps> = ({
           {/* Inventory 4-slot grid */}
           <div className="mb-6">
             <h3 className="font-pixel text-[10px] text-ink-4 tracking-wider mb-3">
-              {say('Inventory', 'Your merch')}
+              {say('Inventory', 'Your rewards')}
             </h3>
-            <div className="grid grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
               {rewards.map((item) => (
                 <div
                   key={item.id}

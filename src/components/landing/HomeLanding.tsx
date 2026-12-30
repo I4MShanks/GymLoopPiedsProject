@@ -206,7 +206,7 @@ export const HomeLanding: React.FC<{ go: (p: string) => void }> = ({ go }) => {
             { n: '01', icon: <Smartphone className="w-6 h-6" />, t: 'Scan & install', d: 'From the desk poster or a WhatsApp message.' },
             { n: '02', icon: <Flame className="w-6 h-6" />, t: say('Set your quest', 'Set a goal'), d: say('Pick 3 or 4 days a week and your focus.', 'Pick 3 or 4 workout days a week.') },
             { n: '03', icon: <QrCode className="w-6 h-6" />, t: 'Check in', d: say('Show your QR at the desk. No couch check-ins.', 'Show your QR at the desk each visit.') },
-            { n: '04', icon: <Gift className="w-6 h-6" />, t: say('Earn the loot', 'Earn merch'), d: 'Keychain → T-shirt → Hoodie. Never for sale.' },
+            { n: '04', icon: <Gift className="w-6 h-6" />, t: say('Earn the loot', 'Earn rewards'), d: 'Keychain → Protein pack → T-shirt → Hoodie.' },
           ].map((s, i) => (
             <Reveal key={s.n} delay={i * 0.12}>
               <div className="lift rounded-3xl bg-surface/70 border border-line/12 p-7 h-full">

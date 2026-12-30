@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, ChevronDown, ChevronUp, Crown, Flame, Gift, Shield } from 'lucide-react';
-import { LeaderboardMember } from '../types/gymloop';
-import { weeksToRestore } from '../lib/rewards';
+import { LeaderboardMember, RewardTier } from '../types/gymloop';
+import { rewardInText, weeksLeft, weeksToRestore } from '../lib/rewards';
 import { useSay } from '../lib/theme';
 import { todayIndex, untilReset, weekTicks } from '../lib/week';
 import { AnimatedNumber, Ring } from './landing/fx';
@@ -87,7 +87,7 @@ const Loopy: React.FC<{ mood: 'happy' | 'hype' | 'worried' }> = ({ mood }) => (
   </motion.svg>
 );
 
-export const MascotNudge: React.FC<{ name: string; streakWeeks: number; thisWeek: number; goal: number; tshirtWeeks: number }> = ({ name, streakWeeks, thisWeek, goal, tshirtWeeks }) => {
+export const MascotNudge: React.FC<{ name: string; streakWeeks: number; thisWeek: number; goal: number; nextReward?: RewardTier }> = ({ name, streakWeeks, thisWeek, goal, nextReward }) => {
   const say = useSay();
   const hour = new Date().getHours();
   const left = goal - thisWeek;
@@ -100,9 +100,9 @@ export const MascotNudge: React.FC<{ name: string; streakWeeks: number; thisWeek
     if (hour >= 18 && hour < 21) l.push({ t: 'Rush hour! Go after 9 PM to skip the crowd.', mood: 'happy' });
     l.push({ t: say('Finish all 3 daily quests to open today’s chest 🎁', 'Finish all 3 daily challenges for bonus points 🎁'), mood: 'happy' });
     l.push({ t: `Miss a week? No freezes here: ${weeksToRestore(streakWeeks)} goal weeks earn your streak back.`, mood: 'happy' });
-    if (streakWeeks < tshirtWeeks) l.push({ t: `You're ${tshirtWeeks - streakWeeks} weeks from the T-shirt. Keep showing up!`, mood: 'hype' });
+    if (nextReward) l.push({ t: `You're ${weeksLeft(nextReward, streakWeeks)} from the ${rewardInText(nextReward)}. Keep showing up!`, mood: 'hype' });
     return l;
-  }, [name, streakWeeks, left, hour, tshirtWeeks, say]);
+  }, [name, streakWeeks, left, hour, nextReward, say]);
   const [i, setI] = useState(0);
   useEffect(() => {
     const t = window.setInterval(() => setI((x) => (x + 1) % lines.length), 5000);

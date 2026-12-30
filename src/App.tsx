@@ -169,7 +169,7 @@ function GymLoop({ theme, setTheme }: { theme: ThemeOption; setTheme: (id: Theme
     () => buildRewardTrack(rewardTiers, weeklyGoal, streakWeeks),
     [rewardTiers, weeklyGoal, streakWeeks]
   );
-  const tshirtWeeks = rewards.find((r) => r.id === 'rw-2')?.targetWeeks ?? 20;
+  const nextReward = rewards.find((r) => !r.unlocked && !r.isTopThree);
 
   // Owner Dashboard State
   const [dropOffAlerts, setDropOffAlerts] = useState<DropOffMember[]>(INITIAL_DROP_OFF_ALERTS);
@@ -193,7 +193,7 @@ function GymLoop({ theme, setTheme }: { theme: ThemeOption; setTheme: (id: Theme
   const syncedLeaderboard = useMemo(() => {
     return leaderboard.map((m) =>
       m.isYou
-        ? { ...m, points, monthPoints: m.monthPoints + (points - 340), streakWeeks }
+        ? { ...m, points, quarterPoints: m.quarterPoints + (points - 340), streakWeeks }
         : m
     );
   }, [leaderboard, points, streakWeeks]);
@@ -325,7 +325,7 @@ function GymLoop({ theme, setTheme }: { theme: ThemeOption; setTheme: (id: Theme
 
   const handleClaimReward = (id: string) => {
     setRewardTiers((prev) => prev.map((r) => (r.id === id ? { ...r, claimed: true } : r)));
-    showToast('Merch reward claimed at Iron Den desk!');
+    showToast('Reward claimed at Iron Den desk!');
   };
 
   const handleNudgeMember = (id: string) => {
@@ -578,7 +578,7 @@ function GymLoop({ theme, setTheme }: { theme: ThemeOption; setTheme: (id: Theme
           <>
             {memberTab === 'home' && (
               <div className="mb-6">
-                <MascotNudge name="Parth" streakWeeks={streakWeeks} thisWeek={weekDone} goal={weeklyGoal} tshirtWeeks={tshirtWeeks} />
+                <MascotNudge name="Parth" streakWeeks={streakWeeks} thisWeek={weekDone} goal={weeklyGoal} nextReward={nextReward} />
               </div>
             )}
             {memberTab === 'home' && (
@@ -587,7 +587,7 @@ function GymLoop({ theme, setTheme }: { theme: ThemeOption; setTheme: (id: Theme
                 streakWeeks={streakWeeks}
                 thisWeekCount={weekDone}
                 weeklyGoal={weeklyGoal}
-                tshirtWeeks={tshirtWeeks}
+                nextReward={nextReward}
                 peopleInside={peopleInside}
                 capacity={capacity}
                 points={points}
